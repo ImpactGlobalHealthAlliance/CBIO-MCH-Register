@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example CBIO+ MCH work plan (1.2K HHs, $50K)</title>
+<meta name="claude:search" content="An interactive Gantt chart for an example 24-month maternal and child health project that uses the CBIO+ approach and the CBIO+ MCH Register. Time is shown as Month 1 to Month 24. Bars are coloured by staff cadre and each row has an information button explaining the activity. Also called a project timeline, work plan or schedule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0d1a3d);--ink:light-dark(#0f1a33,#e8ecf6);--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#dfe4ee,#1f2d55);--band:#0b1f4b;--acc:#e0115f;--lw:236px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:700px){:root{--lw:138px}.lab{font-size:12.5px!important;padding:4px 4px 4px 8px!important}.lab .ib{width:24px;height:24px}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding:34px 0 30px}
+header h1{font-size:clamp(28px,4.6vw,46px);font-weight:800;max-width:920px}
+header p{max-width:880px;margin:14px 0 0;color:#cfd7ee}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:22px}
+.facts div{background:#13295e;border-radius:10px;padding:12px 14px}
+.facts b{display:block;font:800 19px "Red Hat Display",sans-serif;color:#fff}
+.facts span{font-size:14px;color:#cfd7ee}
+.draft{font-size:13px;color:#9fb0dd;margin-top:16px}
+</style>
+<header><div class="wrap">
+<h1>Example work plan for a 24-month CBIO+ maternal and child health project (1.2K HHs, $50K)</h1>
+<p>CBIO+ is the census-based, impact-oriented approach with Care Groups. A door-to-door census finds every household and every pregnant woman and young child. Paid Community Health Workers then visit those households on a schedule, and volunteers chosen by their neighbours teach one health lesson a month and visit each household monthly. Deaths are reviewed and results are shared with the community. This example shows how such a project could be scheduled when it uses the CBIO+ MCH Register, a tablet app that holds the census, map, home visits, referrals, supervision checklists, surveys and reports. It is not a real project: months are numbered from the start date, and the sizes are those of a small pilot that fits within $50,000.</p>
+<div class="facts">
+<div><b>Months 1 to 5</b><span>set-up: approvals, census, baseline survey, volunteers chosen</span></div>
+<div><b>Months 3 and 4</b><span>census of about 1,200 households, with the baseline survey</span></div>
+<div><b>Months 6 to 22</b><span>17 months of home visits, group lessons and supervision</span></div>
+<div><b>Months 22 to 24</b><span>endline survey, final report and close-out</span></div>
+</div>
+<p class="draft">An example for planning and training. Every duration is an estimate to be replaced with the real project's own figures.</p>
+</div></header>
+
+<style>
+.how{padding:22px 0 6px}
+.how h2{font-size:24px;margin-bottom:8px}
+.how p{margin:0 0 10px;max-width:920px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 6px 4px 10px;font-size:14px;cursor:pointer;min-height:40px}
+.chip i{width:14px;height:14px;border-radius:4px;flex:none}
+.chip[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
+.ib{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mute);background:transparent;color:var(--mute);font:italic 700 14px Georgia,serif;cursor:pointer;flex:none;display:inline-grid;place-items:center;padding:0}
+.ib:hover,.ib:focus-visible{border-color:var(--acc);color:var(--acc)}
+.keys{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin:8px 0 0}
+.keys span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:26px;height:12px;border-radius:3px}
+</style>
+<section class="how"><div class="wrap">
+<h2>How to read the chart</h2>
+<p>Each bar's colour shows the cadre whose time the activity mainly takes. Coloured dots after a row's name show other cadres involved. A solid bar means the work fills the period. A pale bar with a coloured outline is a window: the task takes a day or a few, done at any point in that period, and its <b>i</b> gives the expected effort. Tap <b>i</b> on any row for what happens, who does it, why it falls at that time, and where the practice comes from. Tap a cadre below to highlight its rows; tap <b>i</b> beside a cadre to read what that role is.</p>
+<div class="legend" id="legend"></div>
+<div class="keys">
+<span><i class="sw" style="background:#7c4ddb"></i>Solid: work fills the period</span>
+<span><i class="sw" style="background:rgb(124 77 219/.19);border:2px solid #7c4ddb"></i>Window: a short task done at some point in this period</span>
+<span><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 0 14 7 7 14 0 7Z" fill="var(--ink)"/></svg>Milestone</span>
+<span><i class="sw" style="width:0;border-left:2px dashed #c9a227;height:14px"></i>Field work starts and ends</span>
+</div>
+</div></section>
+
+<style>
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--band);color:#fff}
+.ctl small{color:var(--mute);font-size:13px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;position:relative;-webkit-overflow-scrolling:touch}
+.grid{position:relative}
+.ov{position:absolute;top:0;bottom:0;pointer-events:none}
+.ov div{position:absolute;top:0;bottom:0}
+.r{display:flex;position:relative;min-height:38px;border-bottom:1px solid var(--line)}
+.r.dim .bar,.r.dim .ms{opacity:.18}
+.lab{position:sticky;left:0;z-index:3;width:var(--lw);flex:none;background:var(--panel);display:flex;align-items:center;gap:6px;padding:5px 8px 5px 12px;font-size:13.5px;line-height:1.25;border-right:1px solid var(--line)}
+.lab .t{flex:1}
+.dots{display:inline-flex;gap:3px;margin-left:5px;vertical-align:middle}
+.dots i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.trk{position:relative;flex:none}
+.bar{position:absolute;top:9px;height:20px;border-radius:5px;z-index:2;font-size:11px;font-weight:700;line-height:20px;text-align:center;overflow:hidden;white-space:nowrap;cursor:pointer}
+.bar.w{line-height:16px}
+.ms{position:absolute;top:9px;width:20px;height:20px;z-index:2;cursor:pointer;margin-left:-10px}
+.ms svg{display:block}
+.msd{position:absolute;top:10px;font-size:11.5px;white-space:nowrap;z-index:2;color:var(--mute);pointer-events:none}
+.ph{background:var(--bg);font:700 14.5px "Red Hat Display",sans-serif;min-height:34px}
+.ph .lab{background:var(--bg);font:inherit}
+.hd{min-height:62px;position:relative}
+.hd .lab{font-size:12px;color:var(--mute)}
+.mo{position:absolute;top:0;bottom:0;font-size:11.5px;padding:4px 0 0 4px;color:var(--mute);border-left:1px solid var(--line);white-space:nowrap;overflow:visible}
+.mo b{display:block;color:var(--ink);font-size:12px}
+.ctx{position:absolute;font-size:10.5px;color:var(--mute);white-space:nowrap;z-index:1}
+</style>
+<section><div class="wrap">
+<div class="ctl">
+<div class="seg" role="group" aria-label="Time range">
+<button id="vAll" aria-pressed="true">Whole project</button>
+<button id="vSet" aria-pressed="false">Set-up close-up (Months 1 to 7)</button>
+</div>
+<small>Scroll sideways to see later months. Row names stay in place.</small>
+</div>
+<div class="chart" id="chart"><div class="grid" id="grid"></div></div>
+</div></section>
+
+<style>
+.notes{padding:30px 0 10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin-bottom:8px}
+dl{margin:0}dt{font-weight:700}dd{margin:0 0 9px}
+footer{padding:20px 0 40px;font-size:13px;color:var(--mute)}
+</style>
+<section class="notes"><div class="wrap cols">
+<div class="card">
+<h3>Size of the example</h3>
+<ul>
+<li><b>Population:</b> about 6,000 people in about 1,200 households, in 4 communities.</li>
+<li><b>Enrolled households:</b> about 480, each with a pregnant woman or a child under 2.</li>
+<li><b>Community Health Workers:</b> 4, one for each community, each leading one Care Group.</li>
+<li><b>Care Group Volunteers:</b> 48, twelve in each Care Group, each serving a Neighbor Group of about 10 enrolled households.</li>
+<li><b>Staff:</b> one part-time Supervisor and one half-time project coordinator, who is also the Register's Administrator.</li>
+<li><b>Census and surveys:</b> 8 enumerators working in 4 pairs.</li>
+<li><b>Budget:</b> these sizes match the <a href="https://cbio-igh.github.io/CBIOtools/budget-calculator/samples/sample-mch-1200hh-50k.html">Sample CBIO+ MCH Project Budget (1.2K HHs, $50K)</a>, made with the <a href="https://cbio-igh.github.io/CBIOtools/budget-calculator/">CBIO+ Project Budget Calculator</a>.</li>
+<li><b>Other size:</b> <a href="example-workplan.html">example work plan (2.4K HHs, $104K)</a>.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Choices made in this example</h3>
+<ul>
+<li><b>Fitting within $50,000.</b> The Supervisor and the coordinator are part-time, transport, airtime and office costs are kept low, and IGHA's support is mostly by video call. The schedule is the same as in the larger example.</li>
+<li><b>Census length.</b> Six weeks for 1,200 households and 400 survey interviews, assuming each enumerator covers about 10 households a day. A larger area needs more pairs or more weeks.</li>
+<li><b>No separate training course for volunteers.</b> As in all Care Group projects, volunteers learn a little at each Care Group meeting, every two weeks, for the whole project.</li>
+<li><b>Community Health Workers start home visits first,</b> in Month 6, using the census to visit newborns and sick children first. Volunteers hold their first group session in the same month, after two Care Group meetings.</li>
+<li><b>The endline survey overlaps the last weeks of field work,</b> so that the report fits within 24 months.</li>
+<li><b>A 24-month project is short for this approach.</b> The Register follows each child from pregnancy to 24 months of age, and with 17 months of field work no child is followed for that whole span. The Register shows cost per life saved from 12 months of data and marks it provisional until 24 months. A project of 36 months or more shows results more fully and allows a mid-term survey.</li>
+</ul>
+</div>
+<div class="card">
+<h3>To adapt this to a real project</h3>
+<ul>
+<li>Replace month numbers with dates, then move the census and the first group sessions away from heavy rains, planting and harvest, national holidays and fasting months.</li>
+<li>Recalculate the census from the real number of households and enumerator pairs.</li>
+<li>Decide the order of the monthly lessons from the Register's table of behaviours by visit and from the Barrier Analysis findings.</li>
+<li>Add any components this example leaves out, such as a community birthing centre.</li>
+<li>Confirm each duration with the people who will do the work.</li>
+</ul>
+</div>
+<div class="card">
+<h3>Terms used</h3>
+<dl id="gloss"></dl>
+</div>
+</div></section>
+<footer><div class="wrap">Sources: CBIO+ MCH Register (build 0.55) and its user manual, standard CBIO+ and Care Group practice, and the sample budget's size assumptions. Durations marked as assumptions are this example's estimates. This page is kept in the CBIO-MCH-Register repository, so its link always shows the current version.</div></footer>
+
+<style>
+#dlg{position:fixed;inset:0;background:rgb(5 10 25/.55);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#dlg.on{display:flex}
+.pan{background:var(--panel);color:var(--ink);max-width:640px;width:100%;max-height:88vh;overflow:auto;border-radius:14px;padding:20px 22px 22px;border-top:8px solid var(--c,#999)}
+.pan h3{font-size:22px;margin:2px 0 6px}
+.pan .meta{font-size:14px;color:var(--mute);margin-bottom:12px}
+.pan h4{font:700 15px "Red Hat Display",sans-serif;margin:14px 0 4px}
+.pan p{margin:0 0 6px}
+.pan .st{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.x{float:right;border:0;background:var(--bg);border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}
+.who{display:flex;flex-wrap:wrap;gap:6px}
+.who span{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.who i{width:10px;height:10px;border-radius:3px}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT"><div class="pan" id="pan"></div></div>
+
+<script>
+{
+const C={
+mgmt:{n:"Partner leadership and IGHA",c:"#5b6478",k:"#fff",d:"The implementing organisation's leaders, who sign agreements, release funds and answer to the donor, together with Impact Global Health Alliance (IGHA), which gives technical support and checks the quality of the evaluation."},
+coord:{n:"Project coordinator and Administrator",c:"#7c4ddb",k:"#fff",d:"The coordinator, half-time in this example, runs the project day to day. In this example the same person holds the Register's Administrator role: setting up the map, settings, workers' sign-ins, Neighbor Groups and survey dates, and reading the reports."},
+sup:{n:"Supervisor (1, part-time)",c:"#e0115f",k:"#fff",d:"Supervises the 4 Community Health Workers with supportive supervision: observing each one with a checklist, meeting them monthly and helping to close referrals. In this example the Supervisor also marks the project boundary and oversees the enumerators during the census."},
+enum:{n:"Enumerator pairs (8 people)",c:"#43c2cc",k:"#06232a",d:"Eight temporary survey workers in four pairs. They do the door-to-door census, the baseline and endline surveys and the Barrier Analysis interviews. They are independent of the Community Health Workers and volunteers, so that survey results are not collected by the people whose work is being measured."},
+chw:{n:"Community Health Workers (4)",c:"#f28c28",k:"#2a1300",d:"Paid, full-time workers, one for each community. Each makes ten scheduled home visits to every enrolled woman and child between pregnancy and the child's second birthday, checks for danger signs, measures and counsels, manages referrals, records births and deaths, and leads one Care Group of 12 volunteers."},
+cgv:{n:"Care Group Volunteers (48)",c:"#2e9e4f",k:"#fff",d:"Women chosen by their neighbours. Each serves a Neighbor Group of about 10 enrolled households. Once a month she teaches a lesson to the group, and once a month she visits each household to follow up. She works a few hours a week with a tablet and an upper-arm measuring tape, and calls in the Community Health Worker when a child or mother needs more help."},
+fac:{n:"Health facility staff",c:"#1f5fd1",k:"#fff",d:"Nurses and clinical officers at the health facilities that receive referrals. In the Register they confirm that a referred person arrived, record what was done (the counter-referral) and can read the reports."},
+kikop:{n:"KIKOP (Kenya)",c:"#b8860b",k:"#1d1400",d:"The Kisii Konya Oroiboro Project, a Kenyan partner that has run CBIO+ for maternal and child health since 2018. It hosts training visits for new projects and gives mentoring afterwards."},
+trans:{n:"Translator",c:"#6f8a1f",k:"#fff",d:"A Register role that reviews and corrects the local-language text of the counselling pages, buttons and questions."}
+};
+const ST={reg:"Built into the MCH Register",std:"Standard CBIO+ and Care Group practice",asm:"Assumption for this example"};
+const G=[
+["CBIO+","Census-Based, Impact-Oriented approach with Care Groups: a census of every household, scheduled home visits, volunteers organised in Care Groups, and results shared with the community."],
+["MCH","Maternal and child health."],
+["CBIO+ MCH Register","The tablet app this example assumes. It works without a connection and syncs when it has one."],
+["Care Group","The 12 volunteers who meet their Community Health Worker twice a month to learn the next lesson and review referrals."],
+["Neighbor Group","The roughly 10 enrolled households that one volunteer serves and meets with once a month."],
+["KPC survey","Knowledge, Practice and Coverage survey: a household sample survey at the start and end of the project that measures behaviours, knowledge and use of services."],
+["Barrier Analysis","A short survey that compares people who do a behaviour (Doers) with people who do not (Non-Doers), to find what most helps or prevents it."],
+["QIV checklist","Quality Improvement and Verification checklist: a supervisor's scored observation of a home visit or group session."],
+["Verbal autopsy","A structured interview with the family after a death, about the illness and any delays in recognising it, deciding to seek care, reaching care and receiving care."],
+["MUAC","Mid-upper-arm circumference, measured with a coloured tape to find acute malnutrition."],
+["DHIS2","The health information software most ministries of health use for monthly reporting (called KHIS in Kenya)."],
+["Village Health Committee","Community members who meet to review local health data and decide on action."]];
+
+const P=(t)=>({ph:t});
+// s: [start, end, label, "x" = fixed dates inside a window row]. Month n runs from n to n+1.
+const R=[
+P("Approvals and preparation"),
+{l:"Funds, agreements and contracts",c:"mgmt",o:[],s:[[1,1.75]],st:"asm",w:"The funding agreement is signed, the first funds are released, and staff contracts and volunteer agreements are prepared.",y:"Nothing paid can start until funds are released. The example allows the first three weeks.",n:"",src:""},
+{l:"Hire the coordinator and the Supervisor",c:"mgmt",o:["coord","sup"],s:[[1,1.75]],st:"asm",w:"The organisation appoints the project coordinator and the Supervisor of the Community Health Workers. In this example both are part-time.",y:"Both lead the preparation that follows and both go on the training visit in Month 2.",n:"",src:""},
+{l:"Ministry of Health agreement, data protection, DHIS2 reporting",win:"a few meetings",c:"mgmt",o:["coord"],s:[[1.25,3]],st:"std",w:"An agreement with the district or county health office on the project's role, on referral to government facilities, and on which monthly community totals go into the national health information system. The project also checks that its consent wording and data storage meet the country's data protection law.",y:"Real personal data should not go into the Register until the data protection terms are settled, so this must be done before the census starts in Month 3.",n:"The Register asks each household for consent at the census and again at the first home visit, and builds a monthly file for DHIS2. The Ministry's records officer supplies the codes for that file.",src:"MCH Register (consent, monthly report for DHIS2)"},
+{l:"Buy equipment",c:"coord",o:[],s:[[1.25,2.25,"census kit"],[3.5,4.5,"field kit"]],st:"asm",w:"First purchase, for the census: tablets with a GPS chip for the enumerator pairs. Second purchase, for field work: tablets for the remaining Community Health Workers and volunteers, a portable router for each Community Health Worker and the Supervisor, a laptop for the Administrator, upper-arm tapes, scales, thermometers, respiratory timers and blood pressure cuffs for the Community Health Workers, and an upper-arm tape, bag and identity badge for each volunteer.",y:"The census tablets must be set up before enumerator training at the end of Month 2. The field kit is needed for training in Month 4 and the first meetings in Month 5.",n:"After the census the enumerators' tablets pass to Community Health Workers and volunteers, and are lent back for the endline survey. The sample budget counts 53 tablets and 5 routers. No height boards are bought: a low upper-arm measurement or swelling of both feet is enough to refer a child, and the health facility measures weight-for-height if it needs to.",src:"Sample budget; MCH Register"},
+{l:"Prepare the MCH Register for real use",win:"about 3 to 5 days of the Administrator's time",c:"coord",o:["mgmt"],s:[[1,2.5]],st:"reg",w:"The Register is given its own database for the project. The Administrator chooses the map area, sets the visit schedule, group sizes and languages, turns the baseline survey on, enters the expected number of households, and creates sign-ins for the Supervisor and the enumerators.",y:"The enumerators need working sign-ins on their tablets for training at the end of Month 2.",n:"The Supervisor and the Administrator work through their own lessons in the Register's training app in these weeks.",src:"MCH Register (Settings, Workers, map area guide)"},
+{l:"Review counselling pages, danger signs and referral rules",win:"a few days of the reviewers' time",c:"fac",o:["coord"],s:[[1.5,4.5]],st:"std",w:"Ministry of Health and facility clinicians check the Register's counselling pages, danger signs and referral rules against national guidance, and the project corrects them.",y:"The content must be final before the Community Health Workers are trained in Month 4.",n:"The counselling pages built into the Register are drafts until a country reviews them.",src:"MCH Register (Counselling pages)"},
+{l:"Review the local-language text",win:"about 2 to 4 days of work per language",c:"trans",o:[],s:[[2,5]],st:"reg",w:"The Translator corrects the local-language versions of the counselling pages, buttons and questions, in the Register's Translations tab.",y:"Translations should be final before the first Care Group meetings in Month 5.",n:"",src:"MCH Register (Translator role)"},
+{l:"Recruit 8 enumerators",c:"coord",o:["sup"],s:[[1.5,2]],st:"asm",w:"Hiring of 8 temporary enumerators who will work in pairs.",y:"They must be hired before their training at the end of Month 2.",n:"Local enumerators know the area and are trusted more readily. They should not be future Community Health Workers or volunteers, so that the surveys stay independent.",src:""},
+{l:"Community-entry meetings",win:"one meeting of an hour or two in each of the 4 communities",c:"coord",o:["mgmt","sup"],s:[[2.5,3]],st:"std",w:"Meetings that introduce the project and the census to community leaders, Village Health Committees, religious leaders and facility staff.",y:"Leaders' support raises census participation. Holding the meetings just before the census lets the announcement reach households in time.",n:"",src:""},
+{l:"Recruit 4 Community Health Workers",win:"a few days of interviews",c:"coord",o:["sup","fac"],s:[[2.5,4]],st:"asm",w:"Selection of one paid Community Health Worker for each community, with community leaders and the health facility taking part.",y:"They must be in post, and entered in the Register, before the Care Group areas are set and before their training in Month 4.",n:"Where the Ministry already has community health workers, the project may work with them in place of hiring its own.",src:""},
+P("CBIO+ training visit"),
+{l:"CBIO+ training at KIKOP, Kenya",c:"kikop",o:["coord","sup"],s:[[2,2.5]],st:"asm",w:"A 10-day visit, plus travel, in which KIKOP shows the coordinator and the Supervisor how the census, Care Groups, home visits, supportive supervision, death reviews and community data meetings work in practice.",y:"Placed after the first staff are hired and before the census, so that what they learn shapes enumerator training and everything after it.",n:"The Register guides the forms and reports. The visit covers what an app cannot teach: how to run meetings, coach workers and work with communities.",src:""},
+{l:"KIKOP remote mentoring",win:"occasional calls",c:"kikop",o:[],s:[[2.5,23]],st:"asm",w:"Advice by phone or video from KIKOP staff as questions come up.",y:"Through set-up and field work.",n:"",src:""},
+P("Census and baseline survey"),
+{l:"Walk and mark the project boundary",win:"1 to 2 days of walking",c:"sup",o:["coord"],s:[[2.5,3]],st:"reg",w:"The Supervisor (or the Administrator) walks the edge of the project area with a tablet, marking points that the Register joins into a boundary on the map.",y:"With the boundary in place, the Register warns an enumerator pair when a house lies outside the area.",n:"",src:"MCH Register (boundary of the project area)"},
+{l:"Review the KPC questionnaire",win:"2 to 3 days of review (the pretest is on the practice days)",c:"mgmt",o:["coord","sup"],s:[[1.5,2.75,"review"],[2.85,3,"pretest","x"]],st:"std",w:"The partner and IGHA review the Register's KPC survey questions against the project's indicators and the country's vaccine schedule and services, then pretest the questionnaire during the enumerators' practice days.",y:"The questionnaire must be settled before the census starts, because the baseline survey runs alongside it.",n:"The survey questions are built into the Register, so changes are made in a Register build before the census. Keep the interview under 45 minutes.",src:"MCH Register (KPC survey)"},
+{l:"Enumerator training: app lessons, then 3 days",win:"a few hours of self-paced app lessons per enumerator (the three in-person days are fixed)",c:"enum",o:["sup","coord"],s:[[2.5,2.85,"app"],[2.85,3,"in person","x"]],st:"asm",w:"Enumerators work through the Enumerator lessons of the Register's training app, then spend three days with the Supervisor and coordinator. The first day is on interviewing skills: how to treat people, and how to ask each question exactly as worded. The next two cover the census screens, the consent wording, the map and the survey, with a practice morning outside the project area.",y:"Placed in the last days of Month 2, straight before the census.",n:"The practice morning also serves as the pretest of the KPC questionnaire.",src:"MCH Register training app"},
+{l:"Door-to-door census (about 1,200 households)",c:"enum",o:["sup"],s:[[3,4.5]],st:"reg",w:"Enumerator pairs go to every house. They record its location (the Register gives each house a number and a point on the map, so houses are not painted), ask consent, list the household, and ask about pregnancies, children under five, and births and deaths in the last five years. Households with a pregnant woman or a child under 2 are enrolled, and the mother is asked whether she agrees to home visits and to being contacted by phone.",y:"Six weeks for 1,200 households and the baseline survey, with 4 pairs. The census comes before everything else because the volunteer groups, the visit lists and the baseline are all built from it.",n:"Each household appears as a square on the Register's map as it is recorded. The births and deaths of the last five years give a baseline estimate of child mortality.",src:"MCH Register (census pairs, census map)"},
+{l:"Baseline KPC survey (about 400 interviews)",c:"enum",o:["sup"],s:[[3,4.5]],st:"reg",w:"While they do the census, the same enumerators interview a sample of about 200 households with a child aged 0 to 23 months and about 200 with a child aged 24 to 59 months. The Register chooses the households by systematic sampling (every nth one) and opens the interview after the census record is saved.",y:"Running the survey with the census avoids a second round of visits and gives the baseline for the endline comparison.",n:"Community Health Workers and volunteers never see the survey interviews.",src:"MCH Register (baseline KPC during the census)"},
+{l:"Call-backs to houses where nobody was home",c:"enum",o:[],s:[[4.1,4.5]],st:"reg",w:"Return visits to houses on the Register's Call-backs page.",y:"In the last days of the census.",n:"",src:"MCH Register (Call-backs page)"},
+{l:"Census supervision and data checks",c:"sup",o:["coord"],s:[[3,4.5]],st:"reg",w:"Daily checks of completed records, of houses recorded outside the boundary, and of map buildings inside the boundary with no census record.",y:"For as long as the census runs.",n:"",src:"MCH Register (boundary lists)"},
+{l:"Census complete",ms:[4.5],c:"sup",o:[],st:"asm",w:"All houses recorded and call-backs done.",y:"",n:"",src:""},
+{l:"Baseline analysis",win:"about a week",c:"coord",o:["mgmt"],s:[[4.5,5.5]],st:"std",w:"The Register's reports give the baseline KPC indicators with confidence intervals and the child mortality rate from the census. The coordinator and IGHA review them and set targets.",y:"As soon as the census closes, so that results can shape the first lessons.",n:"",src:"MCH Register (Reports)"},
+{l:"Barrier Analysis on one or two behaviours",c:"enum",o:["sup","mgmt"],s:[[4.5,5]],st:"std",w:"For each behaviour chosen from the baseline results, enumerators interview 45 Doers and 45 Non-Doers. About a week per behaviour: one day of training, two or three days of interviews, and a day to code and tabulate the answers.",y:"Straight after the census, while the enumerators are still under contract. The findings shape the lessons and counselling for that behaviour.",n:"",src:"Barrier Analysis method"},
+P("Building the community structure"),
+{l:"Form Neighbor Groups in the Register",ms:[4.5],c:"coord",o:[],st:"reg",w:"The Administrator has the Register propose Neighbor Groups from the census locations, balanced so that each has about 10 households with a pregnant woman or a child under 24 months, moves single households where needed, and fixes the groups.",y:"Done on the last day of the census. It takes minutes.",n:"Households found later are added to the volunteer who covers that spot.",src:"MCH Register (Neighbor Groups)"},
+{l:"Group them into 4 Care Group areas",win:"under an hour",c:"coord",o:["sup"],s:[[4.5,4.65]],st:"reg",w:"The Neighbor Groups are divided into Care Group areas, twelve groups for each Community Health Worker, by the Register's suggestion or by hand, and fixed.",y:"Needs the Community Health Workers to be entered in the Register, which is why they are recruited by the end of Month 3.",n:"",src:"MCH Register (Care Group areas)"},
+{l:"Agree referral steps with health facilities",win:"one or two meetings",c:"fac",o:["sup","mgmt"],s:[[3.5,5]],st:"std",w:"The facilities and the project agree how a referred mother or child is received, how facility staff confirm arrival and record the counter-referral in the Register, and who follows up when someone does not arrive.",y:"Before the first home visits in Month 6, which will find children with danger signs.",n:"",src:"MCH Register (referrals and counter-referrals)"},
+{l:"Women choose 48 Care Group Volunteers",win:"one short meeting in each of a Community Health Worker's 12 Neighbor Groups, two or three a day",c:"chw",o:["sup"],s:[[5,5.5]],st:"std",w:"Each Community Health Worker brings together the pregnant women and mothers in each Neighbor Group and asks them to choose one of their number as their Care Group Volunteer, then enters her in the Register.",y:"Needs the fixed Neighbor Groups and trained Community Health Workers.",n:"A volunteer chosen by her neighbours is trusted by them, which matters more than her schooling.",src:"Care Group practice"},
+{l:"Set meeting places on the map",win:"a few minutes at each place",c:"chw",o:["cgv"],s:[[5.25,5.6]],st:"reg",w:"Standing at each place, the Community Health Worker adds her Care Group's meeting place to the Register's map as a landmark, and each volunteer's Neighbor Group meeting place.",y:"Before the first Care Group meetings in the second half of Month 5.",n:"",src:"MCH Register (landmarks)"},
+P("Training"),
+{l:"Community Health Worker training",c:"chw",o:["sup","coord","fac"],s:[[4.5,5]],st:"asm",w:"About 10 training days for the 4 Community Health Workers: danger signs and referral, measuring (upper-arm tape, weight, temperature, breathing rate, blood pressure), the ten scheduled visits and counselling pages, recording births and deaths, leading a Care Group, observing volunteers with the QIV checklist, and the Community Health Worker lessons of the Register's training app.",y:"After the census, when the Supervisor is free to lead it, and before the volunteers are chosen.",n:"The enumerators' tablets pass to the Community Health Workers at this point.",src:"MCH Register training app"},
+{l:"Health facility staff orientation",win:"half a day to a day",c:"fac",o:["sup"],s:[[5,5.5]],st:"reg",w:"Facility staff learn what the Community Health Workers and volunteers do, and how to confirm arrivals, record counter-referrals and read the reports in the Register.",y:"Before field work starts.",n:"",src:"MCH Register (facility sign-in)"},
+{l:"Volunteers start on the tablet",win:"about two hours at each of the first two Care Group meetings",c:"cgv",o:["chw"],s:[[5.5,6]],st:"asm",w:"At her first Care Group meeting each volunteer receives her tablet and signs in. She then works through the Volunteer lessons of the Register's training app, and the Community Health Worker goes over problems at the next meeting.",y:"Volunteers must be able to use the Register at their first group session and home visits in Month 6. There is no separate initial training course.",n:"Use of the tablet is then reinforced at every Care Group meeting and when the Community Health Worker observes a volunteer.",src:"Care Group practice; MCH Register training app"},
+{l:"Ready to start field work",ms:[6],c:"mgmt",o:["coord"],st:"asm",w:"A check that Community Health Workers are trained, volunteers are chosen and equipped, tablets are synced, meeting places are set and referral steps are agreed.",y:"",n:"",src:""},
+P("Field work: Months 6 to 22"),
+{l:"Care Group meetings, twice a month",c:"chw",o:["cgv"],s:[[5.5,23]],st:"std",w:"Each Community Health Worker meets her 12 volunteers every two weeks at the Care Group meeting place, for 90 to 120 minutes. The first meeting of the month teaches the month's lesson. The second is for discussion and for reviewing referrals and problems, and is usually shorter. Volunteers get no separate initial training: they learn a little at each meeting for the whole project. The Community Health Worker records each meeting and who attended. Volunteers' tablets send and receive their records through her portable router at these meetings.",y:"Starting in the second half of Month 5 gives two meetings before the volunteers' first group sessions.",n:"",src:"Care Group practice; MCH Register (Meetings tab)"},
+{l:"Volunteers' group sessions (lesson of the month)",c:"cgv",o:[],s:"GS",st:"std",w:"Once a month each volunteer teaches the month's lesson to the women of her Neighbor Group and records the session and who came.",y:"The numbers on the bars count the 17 monthly lessons. Each session follows the Care Group meeting at which the volunteer learned the lesson.",n:"The order of lessons is set from the behaviours to promote before each age and from the Barrier Analysis findings.",src:"MCH Register (Group session tab; behaviours by visit)"},
+{l:"Volunteers' monthly home visits",c:"cgv",o:[],s:[[6,23]],st:"reg",w:"On the other days of the month, each volunteer visits every household in her group once: she asks about danger signs, follows up the month's lesson and the family's practices, measures the child's upper arm, and asks the Community Health Worker to visit when something is wrong.",y:"Every month of field work.",n:"The Register's Due list tells her whom to visit next.",src:"MCH Register (volunteer visit schedule)"},
+{l:"Community Health Worker scheduled home visits",c:"chw",o:[],s:[[6,23]],st:"reg",w:"Each Community Health Worker makes ten scheduled visits to every enrolled woman and child between pregnancy and the child's second birthday: danger signs, measurements, vaccines and other services due, counselling on problems found and on what the family should be doing by the next visit, and referral when needed.",y:"From Month 6. In the first weeks the Register's Due list puts newborns, sick and referred children first, using the census.",n:"Routine visits end at 24 months of age. For a child aged 24 to 59 months, a volunteer can ask the Community Health Worker to visit.",src:"MCH Register (visit schedule, Due list)"},
+{l:"Referrals and counter-referrals",c:"fac",o:["chw","sup"],s:[[6,23]],st:"reg",w:"When a visit finds a danger sign, the worker refers at once. Facility staff confirm arrival and record what was done. The Community Health Worker follows up anyone who did not arrive, and the Supervisor helps to close referrals.",y:"From the first home visits.",n:"",src:"MCH Register (Referrals)"},
+{l:"Births, deaths and verbal autopsies",c:"chw",o:["sup"],s:[[6,23]],st:"reg",w:"Community Health Workers record each pregnancy, birth and death as it happens. After the death of a woman or a child, a verbal autopsy is done with the family.",y:"All through field work. These records are what make the approach impact-oriented: the project measures deaths, not only activities.",n:"The Register reports measured mortality and estimates lives saved from the changes in coverage.",src:"MCH Register (Record death, Verbal autopsy, Reports)"},
+{l:"Community Health Workers observe volunteers",c:"chw",o:["cgv"],s:[[6,23]],st:"reg",w:"Each volunteer is observed twice every six months by her Community Health Worker, once at a home visit and once at a group session, with the QIV checklist. That is about one observation a week for each Community Health Worker.",y:"All through field work. The Register's Due list says whom to observe next.",n:"Scores below 70% for a volunteer are flagged for extra coaching.",src:"MCH Register (QIV checklists, supervision schedule)"},
+{l:"Supportive supervision of Community Health Workers",c:"sup",o:["chw"],s:[[6,23]],st:"reg",w:"The Supervisor observes each Community Health Worker twice every three months with the QIV checklist, meets all four monthly to go through the Register's reports, and spot-checks households where the Register shows a visit recorded far from the house.",y:"All through field work.",n:"Scores below 80% for a Community Health Worker are flagged.",src:"MCH Register (QIV checklists, where visits are recorded)"},
+{l:"Monthly report to the Ministry of Health",c:"coord",o:[],s:[[6,23]],st:"reg",w:"Each month the Administrator downloads the Register's file of community indicators and passes it to the health records officer for the national health information system (DHIS2).",y:"Monthly, from the first month of field work. About an hour each time.",n:"",src:"MCH Register (monthly report for DHIS2)"},
+{l:"Village Health Committee data meetings",win:"one meeting of about two hours in each of the 4 communities",c:"coord",o:["sup","chw"],s:[[8,8.5],[11,11.5],[14,14.5],[17,17.5],[20,20.5]],st:"std",w:"Every three months the project shares its results with each community's Village Health Committee: births and deaths, what the death reviews found, coverage of key practices and services, and referrals. The committee decides what the community will do about them.",y:"Quarterly, from the third month of field work, when there is enough data to show.",n:"No names are shared: results are given as totals.",src:"CBIO practice; sample budget"},
+{l:"IGHA technical support",win:"about a week of support each year",c:"mgmt",o:["coord"],s:[[5.5,6.5],[17,18]],st:"asm",w:"Support from IGHA technical staff each year to review the work, coach staff and check data quality. In this example it is mostly by video call, with a visit in person if funds allow.",y:"The first at the start of field work, the second a year later.",n:"",src:"Sample budget"},
+{l:"Refresher training for Community Health Workers",win:"2 to 3 days",c:"chw",o:["sup"],s:[[13,14]],st:"asm",w:"A short refresher on the steps most often missed in the QIV checklist reports and on any content that has changed.",y:"About eight months into field work, using the supervision results.",n:"",src:"Sample budget"},
+{l:"Volunteer recognition",ms:[13,23],c:"mgmt",o:["coord"],st:"std",w:"A public event in which the community and the project thank the volunteers and Community Health Workers.",y:"At the end of Month 12 and at the end of field work.",n:"Volunteers are not paid, so public recognition matters.",src:"Care Group practice; sample budget"},
+{l:"Mid-term review",ms:[14],c:"mgmt",o:["coord","sup"],st:"asm",w:"A review of the Register's reports against the targets: coverage, mortality, referrals, supervision scores and attendance. The Administrator enters the first year's project costs, and the Register shows a first, provisional cost per life saved.",y:"At the end of Month 13, eight months into field work.",n:"",src:"MCH Register (Reports, project costs)"},
+{l:"External review",win:"a few days",c:"mgmt",o:["coord"],s:[[23,24]],st:"asm",w:"An outside reviewer checks a sample of Register records against households and facility records, and reviews the endline results.",y:"Once, at the end. Routine data-quality checks need no separate audit, because the Register does them all through field work: it shows where each visit was recorded, compares survey results with home-visit records, and reports supervision scores.",n:"",src:"Sample budget; MCH Register (where visits are recorded, KPC report)"},
+P("Endline and close-out"),
+{l:"Handover to the Ministry and community",win:"a few meetings",c:"mgmt",o:["coord","sup"],s:[[21,25]],st:"std",w:"Agreements on who supports the Community Health Workers, Care Groups and Village Health Committees after the project, and on what happens to the Register and its data.",y:"Begins before field work ends.",n:"",src:""},
+{l:"Endline KPC survey (about 400 interviews)",c:"enum",o:["sup","coord"],s:[[22.5,23.25]],st:"reg",w:"The Administrator has the Register draw the endline sample, and the enumerator pairs interview about 200 households with a child aged 0 to 23 months and about 200 with a child aged 24 to 59 months.",y:"In the last weeks of field work, so that the families have had as many months of the project as possible.",n:"The Register sets the survey up from a date the Administrator enters, and compares the survey results with what the home visits recorded.",src:"MCH Register (KPC rounds after the baseline)"},
+{l:"Analysis and final report",c:"coord",o:["mgmt"],s:[[23.25,24.75]],st:"std",w:"Baseline and endline KPC results with confidence intervals, measured mortality, lives saved estimated from the changes in coverage, cost per life saved, and what was learned. IGHA checks the quality of the evaluation.",y:"Fits within Month 24.",n:"",src:"MCH Register (Reports)"},
+{l:"Final Register data export",win:"about a day",c:"coord",o:[],s:[[23,23.5]],st:"asm",w:"The Administrator exports the Register's data and reports for the whole project and stores them where the partner and IGHA can find them.",y:"After the last month of field work, so that the export is complete.",n:"",src:""},
+{l:"Decide what happens to equipment",win:"one or two meetings",c:"mgmt",o:["coord"],s:[[22.5,25]],st:"asm",w:"A decision on the tablets and measuring equipment: for example, kept by the Community Health Workers and volunteers if the work continues.",y:"Settled before the project ends so that the equipment stays in use.",n:"",src:""},
+{l:"Share results",win:"a day or two",c:"coord",o:["mgmt","chw"],s:[[24.25,25]],st:"std",w:"The main results are presented back to the communities, the Village Health Committees, the Ministry of Health and other organisations that might use the approach.",y:"Once the endline findings are ready.",n:"",src:"Sample budget (dissemination)"},
+{l:"Final financial report",win:"a few days",c:"mgmt",o:["coord"],s:[[24,25]],st:"asm",w:"Final accounts and the financial report to the donor.",y:"In the last month.",n:"",src:""},
+{l:"Project ends",ms:[25],c:"mgmt",o:[],st:"asm",w:"End of the 24-month project.",y:"",n:"",src:""}
+];
+const gen={GS:Array.from({length:17},(_,i)=>[6+i,6.5+i,String(i+1)])};
+R.forEach(r=>{if(typeof r.s==="string")r.s=gen[r.s]});
+const MK=[{d:6,t:"Field work starts"},{d:23,t:"Field work ends"}];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// text for a point in time
+const pos=(v,end)=>{const u=end?v-1e-6:v,m=Math.floor(u),f=u-m;return {m,w:end?Math.max(1,Math.ceil(f*4-1e-3)):Math.floor(f*4+1e-3)+1,whole:end?Math.abs(v-Math.round(v))<1e-6:f<1e-6}};
+const span=(a,b)=>{const A=pos(a,false),B=pos(b,true);
+ if(A.whole&&B.whole)return A.m===B.m?"Month "+A.m:"Months "+A.m+" to "+B.m;
+ if(A.m===B.m)return "Month "+A.m+", "+(A.w===B.w?"week "+A.w:"weeks "+A.w+" to "+B.w);
+ return "Month "+A.m+", week "+A.w+" to Month "+B.m+", week "+B.w};
+const msText=v=>{const f=v-Math.floor(v);return f<1e-6?"End of Month "+(v-1):(Math.abs(f-.5)<1e-6?"Middle of Month ":"During Month ")+Math.floor(v)};
+const msShort=v=>{const f=v-Math.floor(v);return f<1e-6?"end M"+(v-1):"mid M"+Math.floor(v)};
+
+const V={all:{a:1,b:25,min:36},set:{a:1,b:7.5,min:150}};
+let view="all",hi=null;
+const grid=document.getElementById("grid"),chart=document.getElementById("chart");
+const dots=o=>o.length?'<span class="dots">'+o.map(k=>`<i style="background:${C[k].c}" title="${esc(C[k].n)}"></i>`).join("")+"</span>":"";
+function draw(){
+const v=V[view],a=v.a,b=v.b,mons=b-a;
+const lw=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--lw"))||236;
+const ppm=Math.max(v.min,(chart.clientWidth-lw-2)/mons),W=Math.round(mons*ppm);
+const x=m=>Math.round((m-a)*ppm);
+const clip=(s,e)=>[Math.max(x(s),0),Math.min(x(e),W)];
+let h="",mo="";
+for(let m=Math.floor(a);m<b;m++){const L=Math.max(x(m),0),R2=Math.min(x(m+1),W);if(R2<=L)continue;const yr=m===1?"<b>Year 1</b>":m===13?"<b>Year 2</b>":"<b>&nbsp;</b>";mo+=`<div class="mo" style="left:${L}px;width:${R2-L}px">${yr}${ppm>=60?"Month ":"M"}${m}</div>`}
+h+=`<div class="r hd"><div class="lab">Tap i for details</div><div class="trk" style="width:${W}px">${mo}</div></div>`;
+R.forEach((r,idx)=>{
+if(r.ph){h+=`<div class="r ph"><div class="lab">${esc(r.ph)}</div><div class="trk" style="width:${W}px"></div></div>`;return}
+const c=C[r.c],dim=hi&&r.c!==hi&&!r.o.includes(hi)?" dim":"";
+let bars="";
+if(r.ms)r.ms.forEach(mv=>{const p=x(mv);if(p<0||p>W)return;const left=p>W-70;bars+=`<div class="ms" style="left:${p}px" data-i="${idx}" title="${esc(r.l)}"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 1 19 10 10 19 1 10Z" fill="${c.c}" stroke="var(--panel)" stroke-width="1.5"/></svg></div><div class="msd" style="${left?`left:${p-62}px`:`left:${p+13}px`}">${msShort(mv)}</div>`});
+else for(const s of r.s){const[L,Rr]=clip(s[0],s[1]);if(Rr<=L)continue;const w=Rr-L;const t=s[2]&&w>=Math.max(14,s[2].length*6.4)?esc(s[2]):"";const wn=r.win&&s[3]!=="x";
+bars+=`<div class="bar${wn?" w":""}" style="left:${L}px;width:${Math.max(w,4)}px;${wn?`background:${c.c}30;border:2px solid ${c.c};color:var(--ink)`:`background:${c.c};color:${c.k}`}" data-i="${idx}" title="${esc(r.l)}">${t}</div>`}
+h+=`<div class="r${dim}"><div class="lab"><span class="t">${esc(r.l)}${dots(r.o)}</span><button class="ib" data-i="${idx}" aria-label="Details: ${esc(r.l)}">i</button></div><div class="trk" style="width:${W}px">${bars}</div></div>`});
+let ov="";
+for(let m=Math.floor(a)+1;m<b;m++){const p=x(m);if(p>0&&p<W)ov+=`<div style="left:${p}px;width:0;border-left:1px solid var(--line)"></div>`}
+for(const k of MK){const p=x(k.d);if(p<0||p>W)continue;const left=p>W-110;ov+=`<div style="left:${p}px;width:0;border-left:1.5px dashed #c9a227"></div><span class="ctx" style="top:42px;${left?`left:${p-88}px`:`left:${p+4}px`}">${k.t}</span>`}
+h+=`<div class="ov" style="left:${lw}px;width:${W}px">${ov}</div>`;
+grid.innerHTML=h;grid.style.width=(lw+W)+"px";
+}
+function legend(){document.getElementById("legend").innerHTML=Object.entries(C).map(([k,c])=>`<span class="chip" role="button" tabindex="0" aria-pressed="${hi===k}" data-k="${k}"><i style="background:${c.c}"></i>${esc(c.n)}<button class="ib" data-c="${k}" aria-label="About ${esc(c.n)}">i</button></span>`).join("")}
+document.getElementById("gloss").innerHTML=G.map(([t,d])=>`<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join("");
+const dlg=document.getElementById("dlg"),pan=document.getElementById("pan");
+function when(r){if(r.ms)return r.ms.map(msText).join("; ");const s=r.s;
+ if(r.s===gen.GS)return "Once a month, Months 6 to 22";
+ if(s.length>3)return "Months "+s.map(q=>Math.floor(q[0])).join(", ");
+ return s.map(q=>span(q[0],q[1])+(q[2]&&isNaN(q[2])?" ("+q[2]+")":"")).join("; ")}
+function chipC(k){return `<span><i style="background:${C[k].c}"></i>${esc(C[k].n)}</span>`}
+function open(html,col){pan.style.setProperty("--c",col);pan.innerHTML=`<button class="x" id="xb" aria-label="Close">×</button>`+html;dlg.classList.add("on");document.getElementById("xb").focus()}
+function openRow(i){const r=R[i],c=C[r.c];
+open(`<h3 id="dT">${esc(r.l)}</h3><div class="meta">${esc(when(r))}</div><span class="st">${ST[r.st]}</span>
+${r.win?`<h4>Timing</h4><p>This is a window, not the length of the task. Expected effort: ${esc(r.win)}, done at any point within the window. The estimate is this example's.</p>`:""}
+<h4>What happens</h4><p>${esc(r.w)}</p>
+<h4>Who</h4><div class="who">${chipC(r.c)}${r.o.map(chipC).join("")}</div>
+${r.y?`<h4>Why at this time</h4><p>${esc(r.y)}</p>`:""}
+${r.n?`<h4>Notes</h4><p>${esc(r.n)}</p>`:""}
+${r.src?`<h4>Source</h4><p>${esc(r.src)}</p>`:""}`,c.c)}
+function openC(k){const c=C[k];open(`<h3 id="dT">${esc(c.n)}</h3><p>${esc(c.d)}</p><h4>Rows for this cadre</h4><p>${R.filter(r=>!r.ph&&(r.c===k||r.o.includes(k))).map(r=>esc(r.l)).join("; ")}</p>`,c.c)}
+const close=()=>dlg.classList.remove("on");
+dlg.addEventListener("click",e=>{if(e.target===dlg||e.target.id==="xb")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+grid.addEventListener("click",e=>{const t=e.target.closest("[data-i]");if(t)openRow(+t.dataset.i)});
+const lg=document.getElementById("legend");
+lg.addEventListener("click",e=>{const bt=e.target.closest(".ib");if(bt){e.stopPropagation();openC(bt.dataset.c);return}const ch=e.target.closest(".chip");if(ch){hi=hi===ch.dataset.k?null:ch.dataset.k;legend();draw()}});
+lg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("chip")){e.preventDefault();e.target.click()}});
+const vA=document.getElementById("vAll"),vS=document.getElementById("vSet");
+const setV=k=>{view=k;vA.setAttribute("aria-pressed",k==="all");vS.setAttribute("aria-pressed",k==="set");chart.scrollLeft=0;draw()};
+vA.onclick=()=>setV("all");vS.onclick=()=>setV("set");
+legend();draw();
+const ro=new ResizeObserver(()=>draw());ro.observe(chart);
+}
+</script>
+</body>
+</html>

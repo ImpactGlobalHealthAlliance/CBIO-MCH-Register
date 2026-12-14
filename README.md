@@ -2,7 +2,7 @@
 
 A maternal and child health home visit register for Community Health Workers (CHWs) and Care Group Volunteers (CGVs) in CBIO+ programs. Kenya is the first country configuration.
 
-**Example work plan (Gantt chart):** https://tdavismph.github.io/CBIO-MCH-Register/docs/example-workplan.html (source `docs/example-workplan.html`). An interactive 24-month schedule for an example CBIO+ maternal and child health project that uses this Register, shown as Month 1 to Month 24, with bars coloured by cadre and an "i" on each row for details. Edit this file to change it; the link always shows the current version.
+**Example work plans (Gantt charts):** https://tdavismph.github.io/CBIO-MCH-Register/docs/example-workplan.html (2.4K HHs, $104K; source `docs/example-workplan.html`) and https://tdavismph.github.io/CBIO-MCH-Register/docs/example-workplan-1200hh-50k.html (1.2K HHs, $50K). The smaller one is the larger one with the sizes and staffing changed, so make schedule changes in both. Each matches a sample budget kept with the CBIO+ Project Budget Calculator. An interactive 24-month schedule for an example CBIO+ maternal and child health project that uses this Register, shown as Month 1 to Month 24, with bars coloured by cadre and an "i" on each row for details. Edit this file to change it; the link always shows the current version.
 
 **Service worker fix (sw.js, no new build number):** the service worker now handles only the app's own page. Before, opening another page at this address while online stored that page as the app's offline `index.html`.
 
