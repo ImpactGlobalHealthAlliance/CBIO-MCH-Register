@@ -2,6 +2,10 @@
 
 A maternal and child health home visit register for Community Health Workers (CHWs) and Care Group Volunteers (CGVs) in CBIO+ programs. Kenya is the first country configuration.
 
+**Example work plan (Gantt chart):** https://tdavismph.github.io/CBIO-MCH-Register/docs/example-workplan.html (source `docs/example-workplan.html`). An interactive 24-month schedule for an example CBIO+ maternal and child health project that uses this Register, shown as Month 1 to Month 24, with bars coloured by cadre and an "i" on each row for details. Edit this file to change it; the link always shows the current version.
+
+**Service worker fix (sw.js, no new build number):** the service worker now handles only the app's own page. Before, opening another page at this address while online stored that page as the app's offline `index.html`.
+
 **Status: pilot build 0.55.** New in 0.55 (no server change):
 
 - **Refer to health facility** on a person's record now asks the reason first (the danger signs for that person, or another reason that is written) and makes the referral only on Save the referral. One touch used to make a referral with no reason. A person with an open referral is not referred a second time.
