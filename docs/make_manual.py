@@ -11,7 +11,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Table, TableStyle, 
 SRC = sys.argv[1] if len(sys.argv) > 1 else "shots"
 OUT = sys.argv[2] if len(sys.argv) > 2 else "CBIO_MCH_Register_User_Manual.pdf"
 HERE = os.path.dirname(os.path.abspath(__file__)); JPG = os.path.join(HERE, "shots"); os.makedirs(JPG, exist_ok=True)
-VER, DATE = "0.55", "11 December 2026"
+VER, DATE = "0.56", "14 December 2026"
 URL = "https://tdavismph.github.io/CBIO-MCH-Register/"
 INK, MUTED, LINE, BAND, ACC = colors.HexColor("#16302b"), colors.HexColor("#5b6b68"), colors.HexColor("#c9d3d1"), colors.HexColor("#e6eeec"), colors.HexColor("#1f66a8")
 st = lambda n, **k: ParagraphStyle(n, fontName=k.pop("font", "Helvetica"), textColor=k.pop("color", INK), **k)
@@ -280,6 +280,18 @@ A(Paragraph("Every home visit also asks <b>Is any other child under five in this
 A(fig("The household's children under five, after the family said another child is ill.", ("sib_card", None), w=120 * mm, maxh=50 * mm))
 A(Spacer(1, 8))
 
+A(Paragraph("4.10 My own check", H2))
+A(Paragraph("A volunteer is one of the women of her Neighbor Group, and her own household is one of those she visits. For her own pregnancy, and for her own children under two, there is no one else to ask. "
+            "For these the monthly home visit becomes <b>My own check</b>: the same questions, worded for her, which she answers for herself. The Register knows which woman she is from the day the Administrator recorded her as the volunteer of her group (section 7.5).", P))
+A(steps("On the Due list, her own record carries the label <b>My own record</b> and her own child the label <b>My own child</b>. Tap <b>My own check</b> on the card.",
+        "Answer each question for yourself or your child. The questions about the mother are worded for her, for example <b>I use a modern family planning method</b>. The permission card, the question about messages, the note about where the tablet is and the project's survey question are left out.",
+        "<b>One thing I will do this month</b> is optional: one line, in your own words. The Register shows it back at your next own check.",
+        "Tap <b>Save my check</b>. No counselling pages follow. The record then shows the date of <b>My next own check</b>."))
+A(Paragraph("With a danger sign the Register tells her to go to the health facility now. It saves a referral and asks the CHW to visit; she should not wait for the CHW. <b>Ask my CHW to visit me</b>, at the end of the form, asks for a visit at any time. "
+            "A sick child check of her own child is saved in the same way, with no location record. Other women and children who live in her household are visited in the usual way. Her CHW sees every own check (section 5.9).", P))
+A(fig("Her own child on the Due list (left), and the own check form with most questions hidden (right).", ("own_due", None), ("own_form", None), maxh=95 * mm))
+A(Spacer(1, 8))
+
 # ------------------------------------------------------------------ 5
 A(Paragraph("5. Community Health Worker: step by step", H1))
 A(Paragraph("The CHW has ten tabs: <b>Due list</b>, <b>Register</b>, <b>Referrals</b>, <b>Contact</b>, <b>Meetings</b>, <b>Counselling pages</b>, <b>Map</b>, <b>QIVC</b>, <b>My results</b> and <b>Settings</b>. Her lists cover all households of her Care Group.", P))
@@ -341,6 +353,23 @@ A(Paragraph("A person's record opens from the Register, from the name on a Due l
 A(bullets("<b>RHV</b> (Routine Home Visits; tap the <b>i</b> for the explanation) lists the CHW's scheduled visits with the due date and the status in words: <b>Done</b> with the date, <b>Missed</b> (the time for the visit passed and none was recorded), <b>Overdue</b> (the due date has passed and the visit can still be made), <b>Due now</b>, or <b>Not yet due</b>. A volunteer sees her own monthly visits.",
           "<b>History</b> lists every home visit by the volunteer and the CHW, newest first, with who made it and what was found: danger signs, illness that day, a low arm measurement, blood pressure, why a child has had no vaccine and what was agreed, progress after a referral, and a request for CHW support. Each referral is in the same list, with its status and diagnosis. Volunteers do not see History."))
 A(fig("A child's record: the RHV table and the upper part of the History.", ("record", (0, 760)), w=118 * mm, maxh=100 * mm))
+A(Spacer(1, 8))
+
+A(Paragraph("5.9 Your volunteers' own checks", H2))
+A(Paragraph("Each volunteer answers the monthly visit for herself: for her own pregnancy, and for her own children under two (section 4.10). No one else is present, so the CHW is the second pair of eyes. "
+            "The CHW's ten scheduled visits to such a volunteer go on as before. On the <b>QIVC</b> tab, the card <b>Volunteers' own checks</b> lists each volunteer who has a pregnancy or a child under two of her own, with the date of her last own check and a <b>See record</b> button. "
+            "The same card is on the Due list, under the supervision visits, with only the own checks that need the CHW.", P))
+A(table(["Label on the card", "What it means, and what to do"], [
+    ["Own check late", "The check is more than 14 days past its date. Ask her about it at the next Care Group meeting, or call her."],
+    ["Danger sign at her own check", "She ticked a danger sign for herself or her child. A referral is on record: follow it as any referral."],
+    ["She asked for a visit", "She touched Ask my CHW to visit me. Visit her."],
+    ["Low MUAC, measured by herself: measure again", "She measured her own child's arm below 12.5 cm. A mother measuring her own child can misread the tape. Visit soon and measure the arm yourself."],
+    ["Referral not yet completed", "A referral for her or her child is still open."]], [W * .36, W * .64]))
+A(Spacer(1, 6))
+A(fig("The card Volunteers' own checks on the CHW's QIVC tab (first rows).", ("own_card", None), w=112 * mm, maxh=110 * mm))
+A(Paragraph("On the record of a volunteer's own child or pregnancy, the CHW sees the label <b>A volunteer's own record</b>, and History marks each of her checks with the words <b>own check</b>. "
+            "An own check counts as the volunteer's monthly visit, and its answers are counted in the practices with those of her other households. It has no location record, so it is left out of the tables of where visits were recorded (section 8.2). "
+            "In Reports, section 4, the table <b>Volunteers' own checks</b> gives the number saved in the period, the arm measurements that mothers took themselves, and the volunteers whose own check is late.", P))
 A(Spacer(1, 8))
 
 # ------------------------------------------------------------------ 6
@@ -535,6 +564,7 @@ A(table(["Problem", "What to do"], [
     ["A number disappears from a box and a range is shown.", "The number was not possible for that question (for example 132 for an arm measurement of 13.2 cm). Enter it again, or use the plus and minus buttons."],
     ["Save does nothing but show a red line.", "The red line names what is missing or not yet answered. Complete it and tap Save again."],
     ["There is no Start visit button on a card.", "No scheduled visit is due yet, or the family has declined or stopped visits. Open the person and use Follow-up visit if a visit is needed now and the family agrees."],
+    ["A volunteer's own record shows Start visit, not My own check.", "The Register does not yet know which woman she is. This is recorded when the Administrator records her as the volunteer of her Neighbor Group, choosing her from the list of women (section 7.5). Until then her own record is visited like any other."],
     ["A household shows only a name and a notice that its records are not shown.", "The family declined or stopped visits (section 3.3). Do not visit, weigh or measure. Use Resume visits if the family asks to be visited again."],
     ["The counselling pages appear in English although Kiswahili is chosen.", "The Counselling pages set is switched Off for Kiswahili on the Translations tab, or a line has no translation yet."],
     ["Two workers changed the same record while offline.", "The database keeps the version saved most recently. Visits are separate records and are never overwritten by another worker's visit."],

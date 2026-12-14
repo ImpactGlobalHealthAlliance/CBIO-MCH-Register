@@ -28,7 +28,7 @@ function gmNote(){const s=S.sess,m=gmMonth(TODAY);if(!s||(s.role!=="chw"&&s.role
     return '<div class="note warn">'+esc(t("This month's group session is not recorded yet."))+' <button class="link" data-go="meet">'+esc(t("Group session"))+"</button></div>";}
   const n=gmMine("cg",s.id).filter(g=>gmMonth(g.date)===m).length;if(!gmVols(s.id).length||n>=GMEXP||+TODAY.slice(8)<15&&n>=1)return "";
   return '<div class="note warn">'+esc(tf("Care Group meetings recorded this month: {0} of {1}",n,GMEXP))+'. <button class="link" data-go="meet">'+esc(t("Meetings"))+"</button></div>";}
-function gmForm(kind){const F=UI.f,s=S.sess,list=kind==="cg"?gmVols(s.id).map(v=>[v.id,v.name]):gmHH(s.id).map(h=>[h.id,gmWho(h)]),k=F.keep||{};
+function gmForm(kind){const F=UI.f,s=S.sess,own=kind==="cg"?null:selfHh(s.id),list=kind==="cg"?gmVols(s.id).map(v=>[v.id,v.name]):gmHH(s.id).map(h=>[h.id,gmWho(h)+(h.id===own?" "+t("(my own household)"):"")]),k=F.keep||{};   // build 0.56: her own household is named as such
   return '<div class="row"><button data-gm="cancel">‹ '+esc(t("Back"))+"</button></div><h1>"+esc(t(kind==="cg"?"Record a Care Group meeting":"Record a group session"))+'</h1><div class="card">'+
     '<div class="q"><label class="t" for="f_gmdate">'+esc(t("Date"))+'</label><input id="f_gmdate" type="date" max="'+TODAY+'" value="'+esc(k.f_gmdate||TODAY)+'"></div>'+
     gmTopicQ(kind,k)+

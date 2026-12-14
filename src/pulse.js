@@ -14,7 +14,7 @@ const pzPick=(hhId,z)=>!z.n||(kHash(hhId+"|"+z.id)%10000)/10000<(z.frac||0);
 const pzAnswers=z=>S.v.filter(v=>v.pz&&v.pz.id===z.id);
 const pzAsked=(hhId,z)=>(vix().h[hhId]||[]).some(v=>v.pz&&v.pz.id===z.id);
 /* The question for a visit to this woman or child, or null. */
-function pzFor(p){if(!p||!["chw","chv"].includes(S.sess.role))return null;const z=pzNow();return z&&pzPick(p.hhId,z)&&!pzAsked(p.hhId,z)?z:null;}
+function pzFor(p){if(!p||!["chw","chv"].includes(S.sess.role)||selfSubj(p))return null;   /* build 0.56: not at a volunteer's own check */const z=pzNow();return z&&pzPick(p.hhId,z)&&!pzAsked(p.hhId,z)?z:null;}
 /* The visit's questions, with the pulse question placed after the danger signs. */
 function pzQs(slot,role,a,p){const qs=questions(slot,role,a,p),z=slot==="SK"||slot[0]==="F"?null:pzFor(p);if(!z)return qs;   // build 0.50: no pulse question at a sick child check
   let i=-1;qs.forEach((q,k)=>{if(/_danger$/.test(q.id))i=k;});

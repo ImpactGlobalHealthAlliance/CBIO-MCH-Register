@@ -6,7 +6,20 @@ A maternal and child health home visit register for Community Health Workers (CH
 
 **Service worker fix (sw.js, no new build number):** the service worker now handles only the app's own page. Before, opening another page at this address while online stored that page as the app's offline `index.html`.
 
-**Status: pilot build 0.55.** New in 0.55 (no server change):
+**Status: pilot build 0.56.** New in 0.56 (no server change): **a volunteer's own check.**
+
+- A Care Group Volunteer is one of the women of her Neighbor Group, and her own household is one of those she visits. The Register already knew which woman she is (`PLAN.g[].pid`, set when the volunteer is recorded on the map). For **her own record while she is pregnant, and her own children under 24 months** (`c.mId`), the monthly home visit is now **My own check** (`src/self.js`).
+- **The form** asks the same questions, worded in the first person (`SELFQ`), and stores the answers under the same question ids. Left out: the consent card, the messages question, the location question and stamp, the project survey question, and the counselling pages. **One thing I will do this month** is one optional line, kept as `v.commit` and shown back at her next own check. The visit is an ordinary visit record with `self:1`.
+- **A danger sign** works as at any visit: a referral is made and the CHW is asked to visit. The wording tells her to go to the health facility now. **Ask my CHW to visit me** replaces Ask for CHW support. A sick child check of her own child is also saved with `self:1` and no location record.
+- **The CHW is the second pair of eyes.** Her ten scheduled visits are unchanged. The card **Volunteers' own checks** on her QIVC tab lists each volunteer who has a pregnancy or a child under two of her own, with the last check and labels: Own check late (more than 14 days past its date, `SELFLATE`), Danger sign at her own check, She asked for a visit, Low MUAC measured by herself, Referral not yet completed. The same card, with flagged rows only, is on her Due list under the supervision visits. On the record she sees the label A volunteer's own record, and History marks each own check.
+- **Reports:** a row "of these, volunteers' own checks" under Care Group Volunteer home visits; a table Volunteers' own checks in section 4; and the note under Coverage and practices says how many own checks are included. An own check counts as a volunteer home visit and its answers count in the practices (also on My results, which says how many). It has no location record, so it is not in "Where visits were recorded".
+- **Also:** the Due list button on her own card never offers Text or call (she would be messaging herself); the group session form names her own household; the pulse survey question is not asked at an own check; the form for recording a volunteer says what happens for her own household.
+- **Example data:** each example volunteer is now one of the women of her own households (`exSelf()`; the woman takes the volunteer's name), and her past monthly visits to herself and her own children are marked as own checks, with their location records removed (`exSelfLoc()`). 96 of 96 Kenya example volunteers are linked; 91 have a pregnancy or a child under two of their own.
+- **Kiswahili (draft, not yet reviewed)** for every new line a volunteer or CHW sees. Krio has none: those lines appear in English.
+- **Not changed:** the Contact page still lists her own household; the referral follow-up form is the same for her own referral; a volunteer whose group has no volunteer recorded on the map has no link, so her own record is visited like any other.
+- **User manual** brought up to 0.56: sections 4.10 (My own check) and 5.9 (Your volunteers' own checks), and one new problem and solution. The other screenshots are those of build 0.55.
+
+Earlier: **pilot build 0.55.** New in 0.55 (no server change):
 
 - **Refer to health facility** on a person's record now asks the reason first (the danger signs for that person, or another reason that is written) and makes the referral only on Save the referral. One touch used to make a referral with no reason. A person with an open referral is not referred a second time.
 - **Confirm arrival at facility** can be taken back with Undo: not arrived yet on the same card.

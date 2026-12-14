@@ -23,7 +23,7 @@ function conState(h){let cz=null,cv=null,stop=null,since=null,last=null;
 const conH=x=>typeof x==="string"?by("hh",x):x;
 const conVis=x=>{const h=conH(x);return !h||(!h.con?!h.wh:conState(h).vis);},conGrp=x=>{const h=conH(x);return !h||(!h.con?!h.wh:conState(h).grp);},conContact=x=>{const h=conH(x);return !h||!h.con||conState(h).contact;};
 const conRole=()=>["chv","chw"].includes(S.sess.role),conHide=x=>!conVis(x)&&conRole(),conMay=()=>["chv","chw","sup","admin"].includes(S.sess.role);
-function conAsk(x){const h=conH(x);if(window.CONASK===false||!h||!conRole())return false;const s=conState(h);if(!s.vis)return false;if(s.cv==="l")return true;return s.cv==null&&!grp("v","hhId",h.id).length;}
+function conAsk(x){const h=conH(x);if(window.CONASK===false||!h||!conRole())return false;const s=conState(h);if(!s.vis)return false;if(s.cv==="l")return true;return s.cv==null&&!grp("v","hhId",h.id).some(v=>!v.self);}   /* build 0.56: a volunteer's own check is not a visit that the household agreed to */
 function conReask(h){const s=conState(h);if(s.vis||!s.since)return null;
   if(grp("r","hhId",h.id).some(r=>r.date>s.since&&r.by!==S.sess.id&&["fac","sup","admin"].includes((by("staff",r.by)||{}).role)))return "A referral was made after the family's answer.";
   if(diff(TODAY,s.since)>=CONYEAR)return "Twelve months have passed since the family's answer.";return null;}

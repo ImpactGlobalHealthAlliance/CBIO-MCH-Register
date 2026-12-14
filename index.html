@@ -574,13 +574,13 @@ function risk(kind,p){ // start-up priority: higher score is visited first. Weig
    A flag rests for a few days once its step is done: a reminder sent (text or call, kept on this tablet), or a focused follow-up visit made. */
 const fuRecent=(id,slot,days)=>(vix().s[id]||[]).some(v=>v.role==="chw"&&(slot?v.slot===slot:true)&&diff(TODAY,v.date)<days);
 function ctRecent(id,k,days){try{return JSON.parse(localStorage.getItem("mch-ctlog-"+S.sess.id)||"[]").some(e=>e.pid===id&&e.k===k&&diff(TODAY,e.d)<days);}catch(e){return false;}}
-function dueAct(r,role){const kind=r.kind,p=r.p,id=p.id,hh=by("hh",p.hhId)||{},chw=role==="chw",ph=!!(hh.ph&&hh.ph.n)&&typeof CTOK==="function"&&CTOK();
+function dueAct(r,role){const kind=r.kind,p=r.p,id=p.id,hh=by("hh",p.hhId)||{},chw=role==="chw",self=selfMine(kind,p),ph=!!(hh.ph&&hh.ph.n)&&typeof CTOK==="function"&&CTOK();
   const vb=(slot,label)=>'<button class="pri" data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+slot+'">'+esc(t(label))+"</button>";
   const cb=(opt,label)=>'<button class="pri" data-act="ctgo" data-kind="'+kind+'" data-id="'+id+'" data-opt="'+opt+'">'+esc(t(label))+"</button>";
   const T=r.T.filter(x=>x.k==="zd").concat(r.T.filter(x=>x.slot||x.va),r.T.filter(x=>x.pri===1&&!x.slot&&!x.va),r.T.filter(x=>x.pri!==1&&!x.slot&&!x.va));   // zero-dose first (the find-the-barrier visit), then a scheduled visit (she is at the house anyway), then an urgent flag, then the rest
   for(const x of T){
     if(x.va)return '<button class="pri" data-act="va" data-id="'+x.va+'">'+esc(t("Verbal autopsy"))+"</button>";
-    if(x.slot)return vb(x.slot,t("Start visit")+": "+x.txt.split(": ").slice(1).join(": "));
+    if(x.slot)return vb(x.slot,self&&x.slot!=="SK"?"My own check":t("Start visit")+": "+x.txt.split(": ").slice(1).join(": "));   // build 0.56
     if(x.k==="ref"&&(chw||role==="chv"))return '<button class="pri" data-act="fu" data-id="'+x.rid+'">'+esc(t("Follow up the referral"))+"</button>";
     if(!chw&&role!=="chv")continue;
     if(chw&&x.k==="fu")return vb(kind==="w"?"FRW":"FRC","Follow-up visit after referral");
@@ -589,8 +589,8 @@ function dueAct(r,role){const kind=r.kind,p=r.p,id=p.id,hh=by("hh",p.hhId)||{},c
     if(chw&&x.k==="zd")return vb("FZ","Visit: find out why no vaccines yet");
     if(chw&&x.k==="sb")return vb("FS","Follow-up visit: small baby");
     if(chw&&x.k==="mu")return vb("FM","Follow-up visit: arm measurement");
-    if(ph&&["vax","anc","td","birth","born"].includes(x.k))return cb(x.k,{vax:"Text or call: vaccines due",anc:"Text or call: antenatal care",td:"Text or call: tetanus vaccine",birth:"Text or call: birth plan",born:"Text or call: has the baby been born?"}[x.k]);}
-  const rem=r.T.some(x=>["vax","anc","td","birth","born"].includes(x.k))&&!ph;
+    if(ph&&!self&&["vax","anc","td","birth","born"].includes(x.k))return cb(x.k,{vax:"Text or call: vaccines due",anc:"Text or call: antenatal care",td:"Text or call: tetanus vaccine",birth:"Text or call: birth plan",born:"Text or call: has the baby been born?"}[x.k]);}
+  const rem=r.T.some(x=>["vax","anc","td","birth","born"].includes(x.k))&&!ph&&!self;
   return (rem?'<span class="small muted">'+esc(t("No phone number: remind her at the next visit."))+"</span> ":"")+'<button data-act="person" data-kind="'+kind+'" data-id="'+id+'">'+esc(t("See record"))+"</button>";}
 function tasks(kind,p,role){ // -> [{pri,txt,cls,act}]
   const T=[];if(!active(p))return T;
@@ -607,7 +607,7 @@ function tasks(kind,p,role){ // -> [{pri,txt,cls,act}]
   if(p.cSick&&!visitsOf(p.id).some(v=>v.role==="chw"))T.push({pri:1,txt:t("Sick on census day"),cls:"bad",k:"sup"});
   if(ns){const late=diff(TODAY,ns.due),lim=ns.first?14:3;
     if(late>=-(ns.fn?3:14)){const nb=kind==="c"&&ageD(p)<28&&!ns.fn; // visits in the first month are time-critical
-      T.push({pri:nb?1:late>lim?2:3,txt:(late>lim?t("Overdue"):t("Due"))+": "+t(ns.first?"First CHW visit":ns.fn?"Home visit":SLOTNAME[ns.slot]),cls:nb?"bad":late>lim?"warn":"good",slot:ns.slot});}}
+      T.push({pri:nb?1:late>lim?2:3,txt:(late>lim?t("Overdue"):t("Due"))+": "+t(ns.first?"First CHW visit":ns.fn?(selfMine(kind,p)?"My own check":"Home visit"):SLOTNAME[ns.slot]),cls:nb?"bad":late>lim?"warn":"good",slot:ns.slot});}}
   if(kind==="w"&&p.preg){
     const ga=280-diff(p.edd,TODAY),exp=[84,140,182,210,238,252,266,280].filter(x=>x<=ga).length,anc=last(p.id,"p_anc")??p.anc??0;
     if(anc<exp-1&&!ctRecent(p.id,"anc",14))T.push({pri:2,txt:t("Antenatal care behind schedule")+" ("+anc+"/"+exp+")",cls:"warn",k:"anc"});
@@ -836,7 +836,7 @@ function demo(){ // one set of example records for each programme
   const old={};(S.progs||[]).forEach(p=>old[p.id]=p.cfg);
   S.progs=exProgs().map(p=>({id:p.id,country:p.country,name:p.name,partner:p.partner,langs:p.langs||null,cfg:old[p.id]&&old[p.id].ver===DEFAULT_CFG.ver&&old[p.id].country===p.country?old[p.id]:clone(CFGS[p.country])}));
   PGD={};S.pid=null;VIX=null;
-  for(const p of exProgs()){PGD[p.id]={vix:null};for(const ty of TYPES)PGD[p.id][ty]=[];setProg(p.id);demoOne(p);conExample();phExample();ctExample();locExample();{const B=rng(1204);for(const w of S.staff){const r=B(),d=w.role==="chv"?(r<.07?18+Math.floor(B()*9):r<.5?2:9):w.role==="chw"?Math.floor(B()*3):null;if(d!=null){w.sync=addD(TODAY,-d)+"T10:00:00Z";w.wait=0;}}}VIX=null;}
+  for(const p of exProgs()){PGD[p.id]={vix:null};for(const ty of TYPES)PGD[p.id][ty]=[];setProg(p.id);demoOne(p);conExample();phExample();ctExample();locExample();exSelfLoc();{const B=rng(1204);for(const w of S.staff){const r=B(),d=w.role==="chv"?(r<.07?18+Math.floor(B()*9):r<.5?2:9):w.role==="chw"?Math.floor(B()*3):null;if(d!=null){w.sync=addD(TODAY,-d)+"T10:00:00Z";w.wait=0;}}}VIX=null;}
   pzExample();VIX=null;
   const s=S.sess;if(!["admin","igha"].includes(s.role)&&!(PGD[s.prog]&&PGD[s.prog].staff.some(x=>x.id===s.id)))S.sess={role:"chw",id:"s_chw0",prog:"ke"};
   if(S.sess.role==="admin"&&!PGD[S.sess.prog])S.sess={role:"igha",id:null,prog:null};
@@ -1017,9 +1017,9 @@ function vDue(){
   const cnt=[1,2,3].map(p=>rows.filter(r=>r.T[0].pri===p).length);
   return (MAPUI.note?'<div class="note '+(MAPUI.note[1]||"")+'">'+esc((x=>(MAPUI.note=null,x))(MAPUI.note[0]))+"</div>":"")+pendCard()+'<div class="row"><h1 class="grow">'+esc(t("Due list"))+'</h1><span class="chip bad">'+cnt[0]+" "+esc(t("Urgent"))+'</span><span class="chip warn">'+cnt[1]+" "+esc(t("Needs attention"))+'</span><span class="chip good">'+cnt[2]+" "+esc(t("Due"))+"</span></div>"+(role==="chw"&&qPlan()&&rows.some(r=>r.T[0].pri<3)?'<button class="link" data-act="tosv">'+esc(t("Skip to supervision list"))+" ↓</button>":"")+
   (()=>{const card=r=>{const hh=by("hh",r.p.hhId),sl=r.T.find(x=>x.slot),va=r.T.find(x=>x.va);
-    return '<div class="card task p'+r.T[0].pri+'"><div class="row"><div class="grow"><button class="link" style="font-weight:700;padding:0" data-act="person" data-kind="'+r.kind+'" data-id="'+r.p.id+'">'+nameOf(r.kind,r.p)+'</button><div class="small muted">'+esc(hh?hh.village+" · "+hh.head:"")+"</div></div>"+
+    return '<div class="card task p'+r.T[0].pri+'"><div class="row"><div class="grow"><button class="link" style="font-weight:700;padding:0" data-act="person" data-kind="'+r.kind+'" data-id="'+r.p.id+'">'+nameOf(r.kind,r.p)+'</button>'+selfChip(r.kind,r.p)+'<div class="small muted">'+esc(hh?hh.village+" · "+hh.head:"")+"</div></div>"+
     (r.dead?'<button class="pri" data-act="va" data-id="'+va.va+'">'+esc(t("Verbal autopsy"))+"</button>":dueAct(r,role))+
-    '</div><div class="row">'+r.T.map(x=>'<span class="chip '+x.cls+'">'+esc(x.txt)+"</span>").join("")+r.rk.R.filter(x=>!r.T.some(y=>y.txt.startsWith(t(x)))).map(x=>'<span class="chip">'+esc(t(x))+"</span>").join("")+"</div></div>";},sv=role==="chw"?qDue():"",top=rows.filter(r=>r.T[0].pri<3),rest=rows.filter(r=>r.T[0].pri>=3);
+    '</div><div class="row">'+r.T.map(x=>'<span class="chip '+x.cls+'">'+esc(x.txt)+"</span>").join("")+r.rk.R.filter(x=>!r.T.some(y=>y.txt.startsWith(t(x)))).map(x=>'<span class="chip">'+esc(t(x))+"</span>").join("")+"</div></div>";},sv=role==="chw"?qDue()+selfChwCard(S.sess.id,1):"",top=rows.filter(r=>r.T[0].pri<3),rest=rows.filter(r=>r.T[0].pri>=3);
     // urgent visits and those needing attention first, then the supervision visits, then the routine visits that are due
     return (rows.length?top.map(card).join(""):'<div class="card"><p>'+esc(t("Nothing is due. All households are up to date."))+"</p></div>")+sv+(sv&&rest.length?'<h2 style="margin-top:18px">'+esc(t("Other home visits due"))+" <span class='muted small'>"+rest.length+"</span></h2>":"")+rest.map(card).join("");})();
 }
@@ -1035,13 +1035,13 @@ function vReg(){
 }
 function vPerson(){
   const {kind,id}=UI.f,p=subj(kind,id);if(!p)return "";const hh=by("hh",p.hhId),T=tasks(kind,p),vs=visitsOf(id),ro=S.sess.role;if(hh&&active(p)&&conHide(hh))return conPage(hh);
-  let h=(ro==="fac"?'<button class="link" data-go="pts">← '+esc(t("Patients"))+"</button>":'<button class="link" data-go="reg">← '+esc(t("Register"))+"</button>")+(UI.f.dz&&UI.f.dz.length?'<div class="note bad"><b>'+esc(t("Visit saved. Danger sign: no counselling today."))+'</b> '+esc(UI.f.dz.map(t).join("; "))+". A referral is on record. Help the family to leave for the health facility now. The counselling pages wait for the next visit.</div>":"")+'<div class="card"><h1>'+nameOf(kind,p)+'</h1><p class="muted">'+esc(hh.village+" · "+hh.head)+"</p>";
+  let h=(ro==="fac"?'<button class="link" data-go="pts">← '+esc(t("Patients"))+"</button>":'<button class="link" data-go="reg">← '+esc(t("Register"))+"</button>")+(UI.f.dz&&UI.f.dz.length?(UI.f.own?'<div class="note bad"><b>'+esc(t("My own check is saved. Danger sign: go to the health facility now."))+'</b> '+esc(UI.f.dz.map(t).join("; "))+". "+esc(t("A referral is on record, and your CHW is asked to visit. Do not wait for her: go now, and tell her by phone if you can."))+"</div>":'<div class="note bad"><b>'+esc(t("Visit saved. Danger sign: no counselling today."))+'</b> '+esc(UI.f.dz.map(t).join("; "))+". A referral is on record. Help the family to leave for the health facility now. The counselling pages wait for the next visit.</div>"):UI.f.own?'<div class="note good">'+esc(t("My own check is saved."))+"</div>":"")+'<div class="card"><h1>'+nameOf(kind,p)+selfTag(kind,p)+'</h1><p class="muted">'+esc(hh.village+" · "+hh.head)+"</p>";
   if(active(p))h+=conBar(hh)+phCard(hh);
   if(kind==="w"&&p.preg)h+="<p>"+esc(t("Expected date of delivery"))+": <b>"+p.edd+"</b></p>";
   if(kind==="c")h+="<p>"+esc(t("Date of birth"))+": <b>"+p.dob+"</b>"+(p.bw?" · "+p.bw+" g":"")+"</p>"+(ageD(p)>=730&&active(p)?'<p class="note">'+esc(t("This child is over 24 months. Routine home visits have ended."))+" "+esc(t(ro==="chv"?"When you hear that the child is ill or not growing well, ask the CHW to visit.":"A visit is made when the volunteer asks for one."))+"</p>":"");
   h+='<div class="row">'+T.map(x=>'<span class="chip '+x.cls+'">'+esc(x.txt)+"</span>").join("")+"</div>";
   if(active(p)&&ro!=="admin"&&ro!=="fac"){const ns=nextSlot(kind,p);h+='<div class="row">'+
-    (ns&&diff(TODAY,ns.due)>=-(ns.fn?3:14)?'<button class="pri" data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+ns.slot+'">'+esc(t("Start visit"))+(ns.fn?"":": "+esc(t(SLOTNAME[ns.slot])))+"</button>":ns?'<span class="chip info">'+esc(t("Next visit"))+": "+esc(t(SLOTNAME[ns.slot]))+" · "+ns.due+"</span>":"")+
+    (ns&&diff(TODAY,ns.due)>=-(ns.fn?3:14)?'<button class="pri" data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+ns.slot+'">'+esc(t(ns.fn&&selfMine(kind,p)?"My own check":"Start visit"))+(ns.fn?"":": "+esc(t(SLOTNAME[ns.slot])))+"</button>":ns?'<span class="chip info">'+(ns.fn&&selfMine(kind,p)?esc(t("My next own check"))+": "+ns.due:esc(t("Next visit"))+": "+esc(t(SLOTNAME[ns.slot]))+" · "+ns.due)+"</span>":"")+
     (ro==="chw"?'<button data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+(kind==="w"?"FW":"FC")+'">'+esc(t("Follow-up visit"))+"</button>":"")+
     (kind==="w"&&p.preg?'<button data-act="birth" data-id="'+id+'">'+esc(t("Record birth"))+"</button>":"")+
     (kind==="c"&&ageD(p)<1826&&["chw","chv"].includes(ro)?'<button data-act="visit" data-kind="c" data-id="'+id+'" data-slot="SK">'+esc(t("Sick child check"))+"</button>":"")+
@@ -1053,7 +1053,7 @@ function vPerson(){
       return late>x.win?'<span class="chip bad">'+esc(t("Missed"))+"</span>":late>3?'<span class="chip warn">'+esc(t("Overdue"))+"</span>":late>=-14?'<span class="chip info">'+esc(t("Due now"))+"</span>":'<span class="muted small">'+esc(t("Not yet due"))+"</span>";};
     // build 0.54: the table has headings and says in words whether each visit was done, was missed, is due or is still to come
     h+='<div class="card"><h3>'+esc(t("RHV"))+" "+inf(t("Routine Home Visits (RHV)"),esc(t(ro==="chv"?"The home visits the Care Group Volunteer makes to this household: one each month.":"The home visits the CHW makes on a fixed schedule: two in pregnancy, three in the first week of life, and at 6 weeks, 14 weeks, 6 months, 9 months and 18 months.")),esc(t("Done: the visit was recorded, on the date shown. Missed: the time for the visit passed and no visit was recorded. Overdue: the due date has passed, and the visit can still be made. Due now: make the visit this week. Not yet due: the date is still to come.")),esc(t("Follow-up visits, sick child checks and referrals are not routine visits. They are listed under History.")))+'</h3><div class="tblwrap"><table><tr><th>'+esc(t(ro==="chv"?"Visit":"CHW visit"))+"</th><th>"+esc(t(ro==="chv"?"Date":"Due date"))+"</th><th>"+esc(t("Status"))+"</th></tr>"+
-      (ro==="chv"?vs.filter(v=>v.role==="chv"&&v.slot!=="SK").map(v=>"<tr><td>"+esc(t(SLOTNAME[v.slot]))+"</td><td>"+v.date+'</td><td><span class="chip good">'+esc(t("Done"))+"</span></td></tr>").join("")||'<tr><td colspan="3" class="muted">'+esc(t("No home visit recorded yet."))+"</td></tr>"
+      (ro==="chv"?vs.filter(v=>v.role==="chv"&&v.slot!=="SK").map(v=>"<tr><td>"+esc(t(SLOTNAME[v.slot]))+(v.self?' <span class="muted small">'+esc(t("own check"))+"</span>":"")+"</td><td>"+v.date+'</td><td><span class="chip good">'+esc(t("Done"))+"</span></td></tr>").join("")||'<tr><td colspan="3" class="muted">'+esc(t("No home visit recorded yet."))+"</td></tr>"
        :sched(kind,p).map(x=>"<tr><td>"+esc(t(SLOTNAME[x.slot]))+"</td><td>"+x.due+"</td><td>"+st(x)+"</td></tr>").join(""))+"</table></div></div>";}
   if(ro!=="chv")h+=histCard(kind,p,vs);   // build 0.53: every home visit by the volunteer and the CHW, what was found, and the referrals
   return h;
@@ -1073,7 +1073,7 @@ function vNotes(v,p){const a=v.a||{},o=danger({a},p).map(t);
 function histCard(kind,p,vs){const nm=id=>(by("staff",id)||{}).name||"",RL={chv:"CGV",chw:"CHW",sup:"Supervisor"};
   const R=S.r.filter(r=>r.subj===p.id).map(r=>({d:r.date,r}));const D=S.d.filter(d=>d.subj===p.id).map(d=>({d:d.date,dd:d}));
   const L=vs.map(v=>({d:v.date,v})).concat(R,D).sort((x,y)=>x.d<y.d?1:x.d>y.d?-1:0);
-  const rows=L.map(x=>{if(x.v){const v=x.v,n=vNotes(v,p);return "<tr><td>"+x.d+"</td><td>"+esc((RL[v.role]||v.role)+" "+nm(v.by))+"</td><td>"+(["P1","P2","N1","N3","N7","W6","W14","M6","M9","M18"].includes(v.slot)?(v.role==="chv"?esc(t("Monthly visit"))+' <span class="muted small">'+esc(t(SLOTNAME[v.slot]))+"</span>":esc(t(SLOTNAME[v.slot]))+' <span class="muted small">RHV</span>'):esc(t(SLOTNAME[v.slot]||v.slot)))+"</td><td>"+(n.length?'<span class="'+(danger({a:v.a||{}},p).length?"bad":"")+'">'+esc(n.join("; "))+"</span>":'<span class="muted">'+esc(t("Nothing of concern noted"))+"</span>")+"</td></tr>";}
+  const rows=L.map(x=>{if(x.v){const v=x.v,n=vNotes(v,p);return "<tr><td>"+x.d+"</td><td>"+esc((RL[v.role]||v.role)+" "+nm(v.by))+(v.self?' <span class="muted small">'+esc(t("own check"))+"</span>":"")+"</td><td>"+(["P1","P2","N1","N3","N7","W6","W14","M6","M9","M18"].includes(v.slot)?(v.role==="chv"?esc(t("Monthly visit"))+' <span class="muted small">'+esc(t(SLOTNAME[v.slot]))+"</span>":esc(t(SLOTNAME[v.slot]))+' <span class="muted small">RHV</span>'):esc(t(SLOTNAME[v.slot]||v.slot)))+"</td><td>"+(n.length?'<span class="'+(danger({a:v.a||{}},p).length?"bad":"")+'">'+esc(n.join("; "))+"</span>":'<span class="muted">'+esc(t("Nothing of concern noted"))+"</span>")+"</td></tr>";}
     if(x.r){const r=x.r;return "<tr><td>"+x.d+"</td><td>"+esc((by("staff",r.by)||{}).role==="chw"?"CHW "+nm(r.by):nm(r.by)?"CGV "+nm(r.by):"")+"</td><td><b>"+esc(t("Referral made"))+'</b> <span class="chip '+RST[r.st][1]+'">'+esc(t(r.st==="open"?"Not yet at the facility":RST[r.st][0]))+"</span></td><td>"+esc(r.reason.split("; ").map(t).join("; "))+(r.dx?"<br>"+esc(t("Diagnosis"))+": "+esc(r.dx)+(r.tx?" · "+esc(r.tx):""):"")+"</td></tr>";}
     return "<tr><td>"+x.d+"</td><td></td><td><b>"+esc(t("Death"))+"</b></td><td></td></tr>";}).join("");
   return '<div class="card"><h3>'+esc(t("History"))+'</h3><p class="small muted">'+esc(t("Every home visit by the volunteer and the CHW, newest first, with what they found, and every referral."))+'</p><div class="tblwrap"><table><tr><th>'+esc(t("Date"))+"</th><th>"+esc(t("Who"))+"</th><th>"+esc(t("Visit or referral"))+"</th><th>"+esc(t("What was found"))+"</th></tr>"+(rows||'<tr><td colspan="4" class="muted">'+esc(t("No home visit recorded yet."))+"</td></tr>")+"</table></div></div>";}
@@ -1095,29 +1095,30 @@ function vPts(){const F=UI.f||{},q=(F.q||"").toLowerCase(),fl=F.fl||"all",P=peop
     "</table></div>"+(!all&&L.length>60?'<button data-act="ptsall">'+esc(t("Show all"))+" "+L.length+"</button>":"")+"</div>";}
 /* ----- visit form ----- */
 function vVisit(){if(UI.f.cvAsk)return conVisitCard();
-  const F=UI.f,p=subj(F.kind,F.id),role=S.sess.role,dz=danger(F,p);locStart(F);
+  const F=UI.f,p=subj(F.kind,F.id),role=S.sess.role,dz=danger(F,p),own=!!F.self&&F.slot!=="SK";if(!F.self)locStart(F);   // build 0.56: own is a volunteer's own monthly check; F.self also covers a sick child check of her own child
   // With a danger sign, nothing may slow the referral: the questions not yet answered are put aside and the visit can be saved at once.
   const qs=pzQs(F.slot,role,F.a,p).filter(q=>!dz.length||F.a[q.id]!==undefined||(["p_sys","p_dia"].includes(q.id)&&(F.a.p_sys!==undefined||F.a.p_dia!==undefined)));   // the two blood pressure numbers stay together
   const mins=Math.max(1,Math.round(qs.length*0.6));
-  let h='<div class="card"><div class="row"><div class="grow"><h1>'+esc(t(SLOTNAME[F.slot]))+"</h1><p>"+nameOf(F.kind,p)+'</p></div><span class="chip info">'+qs.length+" "+esc(t("items"))+" · "+esc(t("about"))+" "+mins+" "+esc(t("min"))+'</span></div><div id="qs">'+qs.map(q=>qHtml(q,F,p)).join("")+"</div>";
-  if(dz.length)h+='<div class="note bad"><b>'+esc(t("Danger signs. Refer now."))+"</b> "+esc(dz.map(t).join("; "))+". The other questions are not needed today. Touch Save now, and help the family to leave for the health facility.</div>";
+  let h='<div class="card"><div class="row"><div class="grow"><h1>'+esc(t(own?"My own check":SLOTNAME[F.slot]))+"</h1><p>"+nameOf(F.kind,p)+(own?' <span class="muted small">· '+esc(t(SLOTNAME[F.slot]))+"</span>":"")+'</p></div><span class="chip info">'+qs.length+" "+esc(t("items"))+" · "+esc(t("about"))+" "+mins+" "+esc(t("min"))+'</span></div>'+(own?selfIntro(F,p):"")+'<div id="qs">'+qs.map(q=>qHtml(q,F,p)).join("")+"</div>";
+  if(dz.length)h+=F.self?'<div class="note bad"><b>'+esc(t("Danger signs. Go to the health facility now."))+"</b> "+esc(dz.map(t).join("; "))+". "+esc(t("Touch Save now. Tell your CHW by phone if you can. The other questions are not needed today."))+"</div>":'<div class="note bad"><b>'+esc(t("Danger signs. Refer now."))+"</b> "+esc(dz.map(t).join("; "))+". The other questions are not needed today. Touch Save now, and help the family to leave for the health facility.</div>";
   if(!dz.length)h+=sickNote(F,p);   // build 0.50
   if(!dz.length&&F.slot==="FZ")h+=zdNote(F);   // build 0.52
   if(!dz.length&&F.miss&&F.miss.some(id=>F.a[id]===undefined))h+='<div class="note warn">'+esc(t("Answer every question marked in red. In a list, choose None of the above if nothing applies."))+"</div>";
-  if(role==="chv")h+='<div class="q"><div class="seg"><button data-ans="support" data-v="1" class="'+(F.a.support?"on":"")+'">'+esc(t("Ask for CHW support"))+"</button></div></div>";
-  if(!dz.length)h+=phCatchCard(F,by("hh",p.hhId));   // build 0.45: messages asked at a later visit
-  return h+locCard(F)+'<div class="row"><button class="pri" data-act="savevisit">'+esc(t("Save"))+'</button><button data-act="person" data-kind="'+F.kind+'" data-id="'+F.id+'">'+esc(t("Cancel"))+"</button></div></div>";
+  if(role==="chv")h+='<div class="q"><div class="seg"><button data-ans="support" data-v="1" class="'+(F.a.support?"on":"")+'">'+esc(t(F.self?"Ask my CHW to visit me":"Ask for CHW support"))+"</button></div></div>";
+  if(!dz.length&&!F.self)h+=phCatchCard(F,by("hh",p.hhId));   // build 0.45: messages asked at a later visit
+  if(own&&!dz.length)h+=selfActQ(F);
+  return h+(F.self?"":locCard(F))+'<div class="row"><button class="pri" data-act="savevisit">'+esc(t(own?"Save my check":"Save"))+'</button><button data-act="person" data-kind="'+F.kind+'" data-id="'+F.id+'">'+esc(t("Cancel"))+"</button></div></div>";
 }
 function qHtml(q,F,p){const a=F.a[q.id];let b="";
   if(q.ty==="yn")b='<div class="seg"><button data-ans="'+q.id+'" data-v="1" class="'+(a===1?"on":"")+'">'+esc(t("Yes"))+'</button><button data-ans="'+q.id+'" data-v="0" class="'+(a===0?"on":"")+'">'+esc(t("No"))+"</button></div>";
-  else if(q.ty==="pick")b='<div class="seg">'+q.opts.map((o,i)=>'<button data-ans="'+q.id+'" data-v="'+i+'" class="'+(a===i?"on":"")+'">'+esc(t(o))+"</button>").join("")+"</div>";
+  else if(q.ty==="pick")b='<div class="seg">'+q.opts.map((o,i)=>'<button data-ans="'+q.id+'" data-v="'+i+'" class="'+(a===i?"on":"")+'">'+esc(t(selfLab(F,o)))+"</button>").join("")+"</div>";
   else if(q.ty==="multi")b='<div class="seg multi'+(q.neutral?" neutral":"")+'">'+q.opts.map((o,i)=>'<button data-multi="'+q.id+'" data-v="'+i+'" class="'+((a||[]).includes(i)?"on":"")+'">'+esc(t(o))+"</button>").join("")+'<button data-none="'+q.id+'" class="none'+(Array.isArray(a)&&!a.length?" on":"")+'">'+esc(t("None of the above"))+"</button>"+"</div>";
   else if(q.ty==="num")b=numBox(q.id,'id="q_'+q.id+'" data-num="'+q.id+'"',a,(F.nerr||{})[q.id]);
   else if(q.ty==="rr"){const cut=rrCut(p),has=a!==undefined&&a!==null&&a!=="";b='<div class="row" style="align-items:flex-start"><div>'+numBox(q.id,'id="q_'+q.id+'" data-num="'+q.id+'"',a,(F.nerr||{})[q.id])+'</div><button data-act="rr" data-q="'+q.id+'">'+esc(t(has?"Count again":"Count breaths"))+'</button></div><div id="rrbox"></div>'+
     (q.id==="c_rr"?'<p class="small muted">'+esc(t("Count when the child is calm, not crying or feeding. Watch the chest or belly rise. Fast breathing for this age is"))+" "+cut+" "+esc(t("or more a minute."))+"</p>"+(has?'<p><span class="chip '+(+a>=cut?"bad":"good")+'">'+a+" · "+esc(t(+a>=cut?"Fast breathing: refer today":"Not fast breathing"))+"</span></p>":""):"");}
   else if(q.ty==="vax"){const due=S.cfg.vax.filter(x=>ageD(p)>=x[1]-3&&!(p.vax||{})[x[0]]);
     b=due.length?'<div class="seg multi neutral">'+due.map(x=>'<button data-vax="'+x[0]+'" class="'+((F.a.c_vax||[]).includes(x[0])?"on":"")+'">'+x[0]+"</button>").join("")+'<button data-none="'+q.id+'" class="none'+(Array.isArray(a)&&!a.length?" on":"")+'">'+esc(t("None of the above"))+"</button>"+"</div>":'<p class="note good" style="margin:4px 0">'+esc(t("Every vaccine due by this age is already recorded. Nothing to tick today."))+"</p>";}   // build 0.52: was a lone tick
-  return '<div class="q'+((F.miss||[]).includes(q.id)&&a===undefined?" miss":"")+'"><label class="t" for="q_'+q.id+'">'+esc(t(q.label))+"</label>"+(q.pz?'<p class="small muted">'+esc(t("A question from the project. Read it and the answers aloud as they are written, and do not suggest an answer."))+"</p>":"")+b+"</div>";
+  return '<div class="q'+((F.miss||[]).includes(q.id)&&a===undefined?" miss":"")+'"><label class="t" for="q_'+q.id+'">'+esc(t(selfLab(F,q.label)))+"</label>"+(q.pz?'<p class="small muted">'+esc(t("A question from the project. Read it and the answers aloud as they are written, and do not suggest an answer."))+"</p>":"")+b+"</div>";
 }
 const rrCut=p=>{const d=p&&p.dob?ageD(p):0;return d<60?60:d<365?50:40;};   // WHO fast-breathing cut-offs: under 2 months, 2 to 11 months, 12 to 59 months
 function danger(F,p){const a=F.a,o=[];
@@ -1131,12 +1132,13 @@ function danger(F,p){const a=F.a,o=[];
   return [...new Set(o)];
 }
 function saveVisit(){if(UI.f.cvAsk)return;
-  const F0=UI.f,p0=subj(F0.kind,F0.id),miss=pzQs(F0.slot,S.sess.role,F0.a,p0).filter(q=>(q.ty==="rr"&&q.id==="c_rr"&&(F0.a.c_rr===undefined||F0.a.c_rr===""))||((q.ty==="multi"||(q.ty==="vax"&&S.cfg.vax.some(x=>ageD(p0)>=x[1]-3&&!(p0.vax||{})[x[0]])))&&!Array.isArray(F0.a[q.id]))||((q.ty==="yn"||q.ty==="pick")&&F0.a[q.id]===undefined));
+  const F0=UI.f,p0=subj(F0.kind,F0.id),sa=F0.self?selfActVal():"",miss=pzQs(F0.slot,S.sess.role,F0.a,p0).filter(q=>(q.ty==="rr"&&q.id==="c_rr"&&(F0.a.c_rr===undefined||F0.a.c_rr===""))||((q.ty==="multi"||(q.ty==="vax"&&S.cfg.vax.some(x=>ageD(p0)>=x[1]-3&&!(p0.vax||{})[x[0]])))&&!Array.isArray(F0.a[q.id]))||((q.ty==="yn"||q.ty==="pick")&&F0.a[q.id]===undefined));
   if(miss.length&&!danger(F0,p0).length){F0.miss=miss.map(q=>q.id);return keep();}   // with a danger sign the visit saves at once
-  if(!danger(F0,p0).length&&locAsk(F0,p0))return keep();   // far from the household's house: the worker says where she is (src/loc.js); never with a danger sign
-  if(!danger(F0,p0).length)phCatchSave(F0,by("hh",p0.hhId));
+  if(!danger(F0,p0).length&&!F0.self&&locAsk(F0,p0))return keep();   // far from the household's house: the worker says where she is (src/loc.js); never with a danger sign
+  if(!danger(F0,p0).length&&!F0.self)phCatchSave(F0,by("hh",p0.hhId));
   const F=UI.f,p=subj(F.kind,F.id),a=Object.assign({},F.a),dz=danger(F,p),sup=!!a.support;delete a.support;const pzv=pzTake(a,p);
-  const v={id:uid("v"),subj:p.id,kind:F.kind,hhId:p.hhId,slot:F.slot,date:TODAY,by:S.sess.id,role:S.sess.role,a,support:sup||(dz.length>0&&S.sess.role==="chv")};if(pzv)v.pz=pzv;locStamp(v,F,p);
+  const v={id:uid("v"),subj:p.id,kind:F.kind,hhId:p.hhId,slot:F.slot,date:TODAY,by:S.sess.id,role:S.sess.role,a,support:sup||(dz.length>0&&S.sess.role==="chv")};if(pzv)v.pz=pzv;
+  if(F.self){v.self=1;if(sa&&!dz.length&&F.slot!=="SK")v.commit=sa;}else locStamp(v,F,p);   // build 0.56: an own check carries no location record
   put("v",v);
   if(F.kind==="c"&&S.sess.role==="chw"&&p.ask&&!p.ask.done){p.ask.done=TODAY;put("c",p);} // the visit the volunteer asked for
   if(F.kind==="c"){p.vax=p.vax||{};(a.c_vax||[]).forEach(x=>p.vax[x]=TODAY);if(a.n_wt){p.bw=p.bw||a.n_wt;if(a.n_wt<2500&&ageD(p)<28)p.small=1;}put("c",p);}
@@ -1146,10 +1148,10 @@ function saveVisit(){if(UI.f.cvAsk)return;
   if(dz.length&&!S.r.some(r=>r.subj===p.id&&r.st==="open"))put("r",{id:uid("r"),subj:p.id,kind:F.kind,hhId:p.hhId,date:TODAY,reason:dz.join("; "),by:S.sess.id,st:"open"});
   if(!dz.length){const rs=sickRefs(a);if(rs.length&&!S.r.some(r=>r.subj===p.id&&r.st==="open"))put("r",{id:uid("r"),subj:p.id,kind:F.kind,hhId:p.hhId,date:TODAY,reason:rs.join("; "),by:S.sess.id,st:"open",sick:1});}   // build 0.50
   // A danger sign means the family leaves for the health facility now: no counselling pages are offered at this visit.
-  if(dz.length)return go("person",{kind:F.kind,id:F.id,dz});
-  const cps=["chw","chv"].includes(S.sess.role)?cpFor(F.slot,a,p,F.kind):[];   // counselling pages that fit what this visit found
+  if(dz.length)return go("person",{kind:F.kind,id:F.id,dz,own:F.self?1:0});
+  const cps=["chw","chv"].includes(S.sess.role)&&!F.self?cpFor(F.slot,a,p,F.kind):[];   // counselling pages that fit what this visit found
   if(cps.length)return go("counsel",{kind:F.kind,id:F.id,vid:v.id,pages:cps.slice(),fw:cps.fw||[],i:0,a:{},dz:0});
-  go("person",{kind:F.kind,id:F.id});
+  go("person",{kind:F.kind,id:F.id,own:F.self&&F.slot!=="SK"?1:0});
 }
 /* ----- build 0.50: the sick child today ----------
    Where CHWs do not treat (community case management off, the default), a child ill today is assessed, referred and counselled:
@@ -1425,7 +1427,7 @@ function vRep(){REPDATA={};const IG=S.sess.role==="igha";if(IG){if(!PGD[REP.prog
   h+='<h2 class="rep">1. Programme summary</h2><div class="grid">'+livesCard(P,"Lives saved to date (modelled)")+stat("DALYs averted to date",Math.round(m.lives*y.undisc),Math.round(m.lives*y.disc)+" at 3% discount")+
     stat("Households",H.length,C.filter(active).length+" children under 24 months · "+W.filter(w=>w.preg&&active(w)).length+" pregnant women")+"</div>"+
     '<div class="card"><h3>Activity in the period</h3>'+tbl("summary","Programme summary",["Measure","Number"],[["Live births recorded",B.length],["Women and children newly registered",C.concat(W.filter(w=>w.edd)).filter(p=>inR(p.reg,R)).length],
-      ["CHW home visits",V.filter(v=>v.role==="chw"&&v.slot!=="SK").length],["Care Group Volunteer home visits",V.filter(v=>v.role==="chv"&&v.slot!=="SK").length],["Sick child checks (enrolled children)",V.filter(v=>v.slot==="SK").length],["Children ill today at a visit, all ages under five",V.filter(v=>(v.a.c_now||[]).length).length],["Visits where a danger sign was found",V.filter(v=>["p_danger","n_danger","m_danger","c_danger"].some(q=>(v.a[q]||[]).length)).length],
+      ["CHW home visits",V.filter(v=>v.role==="chw"&&v.slot!=="SK").length],["Care Group Volunteer home visits",V.filter(v=>v.role==="chv"&&v.slot!=="SK").length],["of these, volunteers' own checks",V.filter(v=>v.self&&v.slot!=="SK").length],["Sick child checks (enrolled children)",V.filter(v=>v.slot==="SK").length],["Children ill today at a visit, all ages under five",V.filter(v=>(v.a.c_now||[]).length).length],["Visits where a danger sign was found",V.filter(v=>["p_danger","n_danger","m_danger","c_danger"].some(q=>(v.a[q]||[]).length)).length],
       ["Referrals made",RF.length],["Referrals that reached the facility",RF.filter(r=>r.st==="arrived"||r.st==="done").length],["Referrals closed as seen at another facility (self-reported)",RF.filter(r=>r.st==="elsewhere").length],["Referrals closed as declined",RF.filter(r=>r.st==="refused").length],["Referrals still open",RF.filter(r=>r.st==="open").length],["Deaths of children under 24 months",D.filter(d=>d.kind==="c").length],["Maternal deaths",D.filter(d=>d.kind==="w").length],["Verbal autopsies completed",D.filter(d=>d.va).length]],{num:[1]})+
     '<p class="small muted">Lives saved and DALYs averted are cumulative from the start of the programme to today. Every other figure on this page is for the chosen period.</p></div>'+
     (REP.area?"":'<div class="grid">'+measCard(P)+"</div>"+costCard(P))+
@@ -1439,7 +1441,7 @@ function vRep(){REPDATA={};const IG=S.sess.role==="igha";if(IG){if(!PGD[REP.prog
   REPDATA.coverage={title:"Coverage and practices",head:["Group","Indicator","This period numerator","This period denominator","This period %","Previous numerator","Previous denominator","Previous %","Baseline %"],
     rows:cur.map((i,k)=>[i.g,i.label,i.n,i.d,i.d?Math.round(100*i.n/i.d):"",prv?prv[k].n:"",prv?prv[k].d:"",prv&&prv[k].d?Math.round(100*prv[k].n/prv[k].d):"",i.base!==undefined?Math.round(i.base*100):""])};
   {const sv=served(P,R.b),pc2=(n,d)=>d?Math.round(100*n/d)+"%":"–";h+='</table></div><p class="small">Population served, by how they were seen (6 months to '+R.b+'): caregivers at a home visit '+pc2(sv.cgH,sv.cg[1])+", at a group session "+pc2(sv.cgG,sv.cg[1])+", at a clinic visit "+pc2(sv.cgC,sv.cg[1])+"; children under 24 months at a home visit "+pc2(sv.k0H,sv.k0[1])+", at a clinic visit "+pc2(sv.k0C,sv.k0[1])+'. A person seen in more than one way counts once in the totals. Routine visits stop at 24 months, so the figure for children 24-59 months is expected to be lower.</p>';}
-  h+='<p class="small muted">Practices asked at home visits are counted per visit in the period. Birth indicators cover births in the period. Immunization is the status at the end of the period among children whose card has been seen. A dash means nothing was measured.</p><div class="row noprint"><button data-act="csv" data-id="coverage">Download this table</button></div></div>';
+  h+='<p class="small muted">Practices asked at home visits are counted per visit in the period'+(V.some(v=>v.self)?", including the "+V.filter(v=>v.self&&v.slot!=="SK").length+" own checks that volunteers saved for themselves and their own children":"")+'. Birth indicators cover births in the period. Immunization is the status at the end of the period among children whose card has been seen. A dash means nothing was measured.</p><div class="row noprint"><button data-act="csv" data-id="coverage">Download this table</button></div></div>';
   // 3 mortality
   const ex=exposure(C,R),ageDth=d=>{const c=by("c",d.subj);return c?diff(d.date,c.dob):null;},cd=D.filter(d=>d.kind==="c").map(ageDth),cnt=f=>cd.filter(f).length,rr=S.cfg.rates,tally=(arr)=>{const o={};arr.forEach(x=>{o[x]=(o[x]||0)+1;});return Object.keys(o).sort((a,b)=>o[b]-o[a]).map(k=>[k,o[k]]);};
   const va=D.filter(d=>d.va);
@@ -1455,6 +1457,7 @@ function vRep(){REPDATA={};const IG=S.sess.role==="igha";if(IG){if(!PGD[REP.prog
   const act=[];chws.forEach(w=>{const vs=S.staff.filter(x=>x.chwId===w.id);act.push(actRow("CHW · "+wn(w),S.hh.filter(h=>vs.some(v=>v.id===h.chvId))));if(REP.area)vs.forEach((v,vi)=>act.push(actRow("   Volunteer · "+(IG?vi+1:v.name),S.hh.filter(h=>h.chvId===v.id),1)));});
   h+='<h2 class="rep">4. Worker activity</h2><div class="card">'+tbl("activity","Worker activity",["Worker","Households","CHW visits on time / due","%","Volunteer visits made / expected","%","Referrals reached facility / made","Verbal autopsies done / deaths"],act,{num:[1,2,3,4,5,6,7]})+
     '<p class="small muted">CHW visits are the 10 scheduled visits that fell due in the period. Volunteer visits are monthly home visits made as a share of those expected in the period. Choose one area to see each volunteer.</p></div>';
+  h+=selfRep(V,chws);   // build 0.56
   h+=gmRep(R,chws,IG);h+=conRep(chws);h+=phRep(chws);h+=locRep(R,chws);h+=repQ(R,chws,IG);
   if(IG)return h+'<h2 class="rep">6. Action lists</h2><div class="card"><p class="muted">Not shown at IGHA level. Action lists name women and children, and names stay in the country database.</p></div>';
   // 5 action lists (as of today)
@@ -1649,6 +1652,7 @@ function vQivc(){const s=S.sess,chws=S.staff.filter(x=>x.role==="chw"&&(s.role!=
   const recent=st.filter(y=>y[1].n&&diff(TODAY,lt(y).date)<=90).length,low=st.filter(y=>y[1].low).length;
   let h='<div class="row"><h1 class="grow">QIVC</h1><button class="pri" data-act="qnew">New QIVC</button></div><p class="muted">Quality Improvement and Verification Checklists. A supervisor observes a home visit or a group session and marks each step. The score is the share of steps done, among those that applied. '+
     "Scores below "+qTarget("chv")+"% for volunteers and "+qTarget("chw")+'% for CHWs are marked in red.</p><div class="grid">'+(s.role==="chw"?"":stat("CHWs, mean latest score",mean("chw")))+stat("Volunteers, mean latest score",mean("chv"))+stat("Observed in the last 90 days",recent+" / "+all.length)+stat("Below target",low)+"</div>";
+  if(s.role==="chw")h+=selfChwCard(s.id,0);   // build 0.56
   for(const c of chws){const rows=[c].concat(S.staff.filter(v=>v.chwId===c.id));
     h+='<div class="card"><h2>Care Group '+(c.cg||"")+' <span class="muted small">'+esc(c.name)+'</span></h2><div class="tblwrap"><table><tr><th>Worker</th><th class="n">Home visit</th><th class="n">Group session</th><th class="n">QIVCs</th><th class="n">Change</th><th>Tablet last connected</th><th></th></tr>'+
       rows.map(w=>{const q=qStat(w);return "<tr><td>"+esc(qWho(w))+'<div class="small muted">'+esc(q.status)+'</div></td><td class="n">'+qChip(q.home&&q.home.score,w.role)+'</td><td class="n">'+qChip(q.group&&q.group.score,w.role)+'</td><td class="n">'+q.n+'</td><td class="n">'+(q.ch===null?"NA":(q.ch>0?"+":"")+q.ch)+
@@ -1763,7 +1767,7 @@ function vDash0(){const own=people(myHH()),ot=onTime(own,TRACK()),me=by("staff",
   if(me.role==="chv"){const B=behaviors(own),A=behaviors(P);
     return "<h1>"+esc(t("My results"))+"</h1>"+top+'<div class="card"><h3>'+esc(t("Healthy practices in my households"))+'</h3><div class="tblwrap"><table><tr><th></th><th class="n">'+esc(t("My households"))+'</th><th></th><th class="n">'+esc(t("CHW area"))+"</th></tr>"+
     B.map((b,i)=>{const p=pct(b[1][0],b[1][1]),a=pct(A[i][1][0],A[i][1][1]);return "<tr><td>"+esc(t(b[0]))+'</td><td class="n"><b>'+(p===null?"–":p+"%")+'</b> <span class="muted">'+b[1][0]+"/"+b[1][1]+'</span></td><td><div class="meter"><i style="width:'+(p||0)+'%"></i>'+(a===null?"":'<b style="left:'+a+'%"></b>')+'</div></td><td class="n muted">'+(a===null?"–":a+"%")+"</td></tr>";}).join("")+
-    '</table></div><p class="small muted">'+esc(t("The vertical mark is the average for the whole CHW area. A dash means no household has been asked yet."))+"</p></div>"+livesCard(P,t("Lives saved (modelled)")+" · "+t("CHW area"));}
+    '</table></div><p class="small muted">'+esc(t("The vertical mark is the average for the whole CHW area. A dash means no household has been asked yet."))+"</p>"+(n=>n?'<p class="small muted">'+esc(tf("Your own checks are counted here too: {0} so far.",n))+"</p>":"")(S.v.filter(v=>v.self&&v.by===S.sess.id&&v.slot!=="SK").length)+"</div>"+livesCard(P,t("Lives saved (modelled)")+" · "+t("CHW area"));}
   return "<h1>"+esc(t("My results"))+"</h1>"+top+'<div class="grid">'+livesCard(P)+'</div><div class="note">Lives saved and coverage are calculated once for the whole CHW area ('+P.H.length+' households), from the CHW\'s visits and the Care Group Volunteers\' visits together. Lives saved is a modelled estimate: it compares coverage in these households with baseline coverage and applies published effect sizes to the deaths expected at baseline mortality. In an area this size it is a fraction of one life and has a wide range.</div>'+covTable(P);}
 function covTable(P){const m=model(P);
   return '<div class="card"><h3>'+esc(t("Coverage"))+'</h3><div class="tblwrap"><table><tr><th>Intervention</th><th class="n">'+esc(t("Baseline"))+'</th><th class="n">'+esc(t("Now"))+"</th><th></th><th class='n'>n</th><th class='n'>Lives</th></tr>"+
@@ -2028,7 +2032,7 @@ function vSet(){
   h+=pzSettings();
   if(S.sess.role==="admin")h+=locSet();
   if(S.sess.role==="admin")h+='<div class="card"><h3>Neighbor Groups and Care Groups</h3><div class="q"><label class="t">Households with a pregnant woman or a child under 24 months for each Care Group Volunteer (her own included) '+inf("Size of a Neighbor Group","How many households one Care Group Volunteer looks after, counting her own. Ten to fifteen is usual in Care Groups: with more, she cannot visit each household every two weeks.","The Neighbor Groups page uses this number when it proposes groups. It does not change groups that are already fixed.")+'</label><input type="number" min="1" max="40" step="1" data-cfg="ngSize" value="'+NGSIZE()+'"></div><div class="q"><label class="t">Care Group Volunteers (Neighbor Groups) for each CHW</label><input type="number" min="1" max="40" step="1" data-cfg="cgSize" value="'+CGSIZE()+'"></div><p class="small muted">With these numbers one CHW serves about '+NGSIZE()*CGSIZE()+" households. The Neighbor Groups page uses them when it proposes groups and areas. Changing them does not change groups that are already fixed.</p></div>";
-  h+='<div class="card"><h3>Data</h3><p class="small muted">Pilot build 0.55. '+(S.mode==="live"?"Records are kept on this tablet and sent to the server when a connection is available."+(S.auth&&S.auth.last?" Last sync: "+new Date(S.auth.last).toLocaleString()+".":"")+" "+dirtyN()+" records waiting to be sent.":"Example mode: nothing is sent to the server, and example records are rebuilt each time the app opens.")+'</p><div class="row"><button data-act="export">Export records from this tablet (file)</button>'+(S.mode==="live"?'<button data-act="sync">'+esc(t("Sync now"))+'</button><button data-act="signout">'+esc(t("Sign out"))+"</button>":'<button data-act="cleardemo">'+esc(t("Leave example mode"))+"</button>")+'</div><p class="small muted" id="outmsg"></p></div>';
+  h+='<div class="card"><h3>Data</h3><p class="small muted">Pilot build 0.56. '+(S.mode==="live"?"Records are kept on this tablet and sent to the server when a connection is available."+(S.auth&&S.auth.last?" Last sync: "+new Date(S.auth.last).toLocaleString()+".":"")+" "+dirtyN()+" records waiting to be sent.":"Example mode: nothing is sent to the server, and example records are rebuilt each time the app opens.")+'</p><div class="row"><button data-act="export">Export records from this tablet (file)</button>'+(S.mode==="live"?'<button data-act="sync">'+esc(t("Sync now"))+'</button><button data-act="signout">'+esc(t("Sign out"))+"</button>":'<button data-act="cleardemo">'+esc(t("Leave example mode"))+"</button>")+'</div><p class="small muted" id="outmsg"></p></div>';
   return h;}
 
 /* >>> src/geo (do not edit here; edit src/geo_core.js, src/geo_mch.js and src/pages.js, then run build.py) >>> */
@@ -2559,7 +2563,7 @@ function ngInfo(U,mem){const adm=S.sess.role==="admin";
     if(!cs.length)o+="<p class='muted'>No woman is registered in this group's households yet.</p>";
     o+='<div class="q"><label class="t" for="ng_ln">'+(g.ln?"Record a different volunteer":"Volunteer chosen by the women of the group")+'</label><select id="ng_ln" style="width:100%"><option value="">Choose from the '+cs.length+" women registered in this group</option>"+cs.map(p=>'<option value="'+p.id+'"'+(p.id===(U.pick||g.pid)?" selected":"")+">"+esc(p.name)+(p.preg?" (pregnant)":" (mother)")+" · "+esc((by("hh",p.hhId)||{}).head||"")+"</option>").join("")+"</select></div>"+
       (L?(free.length?'<div class="q"><label class="t" for="ng_acct">Sign-in she already has (for example from the training)</label><select id="ng_acct"><option value="">None: create a new sign-in below</option>'+free.map(w=>'<option value="'+w.id+'">'+esc(w.name+(w.code?" ("+w.code+")":""))+"</option>").join("")+"</select></div>":"")+'<div class="row"><label>Sign-in name <input id="ng_code" autocapitalize="none" autocomplete="off" style="width:160px"></label><label>PIN (6 or more digits) <input id="ng_pin" type="password" inputmode="numeric" autocomplete="off" style="width:140px"></label></div>':"")+
-      (U.msg?'<div class="note bad">'+esc(U.msg)+"</div>":"")+'<div class="row"><button class="pri" data-act="ngsaveln" data-id="'+g.id+'">Save the volunteer</button><button data-act="ngclose">Close</button></div><p class="small muted">The volunteer is one of the women of the group, chosen by them. Her own household is one of the '+NGSIZE()+" she visits. The group's households move to her, with their visit history.</p></div>";return o;}
+      (U.msg?'<div class="note bad">'+esc(U.msg)+"</div>":"")+'<div class="row"><button class="pri" data-act="ngsaveln" data-id="'+g.id+'">Save the volunteer</button><button data-act="ngclose">Close</button></div><p class="small muted">The volunteer is one of the women of the group, chosen by them. Her own household is one of the '+NGSIZE()+" she visits: for her own pregnancy and her own children under two, the Register asks her for an own check each month in place of a home visit. The group's households move to her, with their visit history.</p></div>";return o;}
   return "";}
 function vNG(){const U=UI.f=UI.f||{};U.sel=U.sel||new Set();U.col=U.col||0;const adm=S.sess.role==="admin";let o="<h1>Neighbor Groups and Care Group areas</h1><p class='muted'>A Neighbor Group is the set of neighbouring households that one Care Group Volunteer visits. A Care Group area is the set of Neighbor Groups served by one CHW. The targets are "+NGSIZE()+" households with a pregnant woman or a child under 24 months in each Neighbor Group, and "+CGSIZE()+" Neighbor Groups in each Care Group area; change them in Settings.</p>";
   if(MAPUI.note){o+='<div class="note '+(MAPUI.note[1]||"")+'">'+MAPUI.note[0]+"</div>";MAPUI.note=null;}
@@ -2662,7 +2666,7 @@ function exPlan(ver){planReset();const hs=S.hh.filter(h=>h.cen&&h.cen.st==="done
   PLAN.g=cg.map((w,i)=>({id:"n"+(i+1),no:i+1,ring:[],nb:[],c:[0,0],ln:w.id,pid:null,name:w.name,sex:"F",ca:w.chwId}));const of=new Map(PLAN.g.map(g=>[g.ln,g.id]));
   for(const h of hs)h.ng=of.get(h.chvId);S.staff.filter(w=>w.role==="chw").forEach((t,i)=>{PLAN.a[t.id]={col:i%NGCOL.length};});
   PLAN.st="fixed";PLAN.cst="fixed";PLAN.by="elig";PLAN.n=PLAN.g.length;const t=Date.parse(addD(TODAY,-30));PLAN.fx={ng:{t,by:"Administrator"},ca:{t,by:"Administrator"}};PLAN.log=[{t,by:"Administrator",what:"Fixed "+PLAN.g.length+" Neighbor Groups"},{t,by:"Administrator",what:"Fixed the Care Group boundaries"}];
-  ELG=null;ngRebuild();PLAN.v=1000+(ver||0);S.cfg.plan=planBody();}
+  ELG=null;ngRebuild();exSelf();PLAN.v=1000+(ver||0);S.cfg.plan=planBody();}   // build 0.56: exSelf() says which woman each example volunteer is
 /* ---------- boundary of the project area ----------
    The Survey supervisor or the Administrator marks points along the edge of the area where the project works: by GPS while walking it,
    or by touching the map. The points of one area are joined in the order they were added. Once an area is closed, a new point goes into
@@ -3173,7 +3177,7 @@ const pzPick=(hhId,z)=>!z.n||(kHash(hhId+"|"+z.id)%10000)/10000<(z.frac||0);
 const pzAnswers=z=>S.v.filter(v=>v.pz&&v.pz.id===z.id);
 const pzAsked=(hhId,z)=>(vix().h[hhId]||[]).some(v=>v.pz&&v.pz.id===z.id);
 /* The question for a visit to this woman or child, or null. */
-function pzFor(p){if(!p||!["chw","chv"].includes(S.sess.role))return null;const z=pzNow();return z&&pzPick(p.hhId,z)&&!pzAsked(p.hhId,z)?z:null;}
+function pzFor(p){if(!p||!["chw","chv"].includes(S.sess.role)||selfSubj(p))return null;   /* build 0.56: not at a volunteer's own check */const z=pzNow();return z&&pzPick(p.hhId,z)&&!pzAsked(p.hhId,z)?z:null;}
 /* The visit's questions, with the pulse question placed after the danger signs. */
 function pzQs(slot,role,a,p){const qs=questions(slot,role,a,p),z=slot==="SK"||slot[0]==="F"?null:pzFor(p);if(!z)return qs;   // build 0.50: no pulse question at a sick child check
   let i=-1;qs.forEach((q,k)=>{if(/_danger$/.test(q.id))i=k;});
@@ -3271,7 +3275,7 @@ function gmNote(){const s=S.sess,m=gmMonth(TODAY);if(!s||(s.role!=="chw"&&s.role
     return '<div class="note warn">'+esc(t("This month's group session is not recorded yet."))+' <button class="link" data-go="meet">'+esc(t("Group session"))+"</button></div>";}
   const n=gmMine("cg",s.id).filter(g=>gmMonth(g.date)===m).length;if(!gmVols(s.id).length||n>=GMEXP||+TODAY.slice(8)<15&&n>=1)return "";
   return '<div class="note warn">'+esc(tf("Care Group meetings recorded this month: {0} of {1}",n,GMEXP))+'. <button class="link" data-go="meet">'+esc(t("Meetings"))+"</button></div>";}
-function gmForm(kind){const F=UI.f,s=S.sess,list=kind==="cg"?gmVols(s.id).map(v=>[v.id,v.name]):gmHH(s.id).map(h=>[h.id,gmWho(h)]),k=F.keep||{};
+function gmForm(kind){const F=UI.f,s=S.sess,own=kind==="cg"?null:selfHh(s.id),list=kind==="cg"?gmVols(s.id).map(v=>[v.id,v.name]):gmHH(s.id).map(h=>[h.id,gmWho(h)+(h.id===own?" "+t("(my own household)"):"")]),k=F.keep||{};   // build 0.56: her own household is named as such
   return '<div class="row"><button data-gm="cancel">‹ '+esc(t("Back"))+"</button></div><h1>"+esc(t(kind==="cg"?"Record a Care Group meeting":"Record a group session"))+'</h1><div class="card">'+
     '<div class="q"><label class="t" for="f_gmdate">'+esc(t("Date"))+'</label><input id="f_gmdate" type="date" max="'+TODAY+'" value="'+esc(k.f_gmdate||TODAY)+'"></div>'+
     gmTopicQ(kind,k)+
@@ -3351,7 +3355,7 @@ function conState(h){let cz=null,cv=null,stop=null,since=null,last=null;
 const conH=x=>typeof x==="string"?by("hh",x):x;
 const conVis=x=>{const h=conH(x);return !h||(!h.con?!h.wh:conState(h).vis);},conGrp=x=>{const h=conH(x);return !h||(!h.con?!h.wh:conState(h).grp);},conContact=x=>{const h=conH(x);return !h||!h.con||conState(h).contact;};
 const conRole=()=>["chv","chw"].includes(S.sess.role),conHide=x=>!conVis(x)&&conRole(),conMay=()=>["chv","chw","sup","admin"].includes(S.sess.role);
-function conAsk(x){const h=conH(x);if(window.CONASK===false||!h||!conRole())return false;const s=conState(h);if(!s.vis)return false;if(s.cv==="l")return true;return s.cv==null&&!grp("v","hhId",h.id).length;}
+function conAsk(x){const h=conH(x);if(window.CONASK===false||!h||!conRole())return false;const s=conState(h);if(!s.vis)return false;if(s.cv==="l")return true;return s.cv==null&&!grp("v","hhId",h.id).some(v=>!v.self);}   /* build 0.56: a volunteer's own check is not a visit that the household agreed to */
 function conReask(h){const s=conState(h);if(s.vis||!s.since)return null;
   if(grp("r","hhId",h.id).some(r=>r.date>s.since&&r.by!==S.sess.id&&["fac","sup","admin"].includes((by("staff",r.by)||{}).role)))return "A referral was made after the family's answer.";
   if(diff(TODAY,s.since)>=CONYEAR)return "Twelve months have passed since the family's answer.";return null;}
@@ -3872,6 +3876,100 @@ function locExample(){const B=rng(4107),a=addD(TODAY,-120),wk=Object.keys(LOCWHE
     else if(r<.99){o.n=B()<.5?"none":"denied";}
     else{v.gps=off(20+B()*60);v.gps.acc=60+Math.floor(B()*90);o.d=Math.round(locM(v.gps,h));}
     v.gl=o;}}
+/* ---------- build 0.56: a volunteer's own check ----------
+   A Care Group Volunteer is one of the women of her Neighbor Group, and her own household is one of those she visits.
+   The Register already knows which woman she is: PLAN.g[].pid, set when the volunteer is recorded (ngSetCgv).
+   For her own record while she is pregnant, and for her own children under 24 months (c.mId), the monthly home visit
+   becomes "My own check": the same questions, worded in the first person, saved as an ordinary visit marked self:1.
+   Left out of an own check: the consent card, the messages question, the location question and stamp, the project
+   survey question and the counselling pages. One optional line ("One thing I will do this month") is kept as v.commit
+   and shown back at her next check. A danger sign makes a referral and asks for the CHW, as at any visit.
+   The CHW is the second pair of eyes: her ten scheduled visits go on as before, and a card lists her volunteers' own checks.
+   Nothing changes on the server: an own check is a visit record in a household the volunteer already owns. */
+const selfGroup=id=>PLAN.g.find(g=>g.ln===id&&g.pid)||null;
+/* the volunteer whose own record this is (herself, or a child of hers), when the household is still one she visits */
+function selfOwner(kind,p){if(!p)return null;const wid=kind==="w"?p.id:p.mId;if(!wid)return null;const g=PLAN.g.find(g=>g.pid===wid&&g.ln);if(!g)return null;const h=by("hh",p.hhId);return h&&h.chvId===g.ln?g.ln:null;}
+const selfMine=(kind,p)=>!!S.sess&&S.sess.role==="chv"&&selfOwner(kind,p)===S.sess.id;
+const selfSubj=p=>!!p&&selfMine(p.dob?"c":"w",p);
+/* the questions of the visit form, in the first person; the answers are stored under the same question as at any visit */
+const SELFQ={"Danger signs in pregnancy (tick any present)":"My danger signs in pregnancy (tick any present)",
+ "Her husband or partner went with her to at least one antenatal contact in this pregnancy":"My husband or partner went with me to at least one antenatal contact in this pregnancy",
+ "She has no partner":"I have no partner","Took iron-folic acid yesterday":"I took iron-folic acid yesterday","Slept under a treated net last night":"I slept under a treated net last night",
+ "Ate an extra meal or snack yesterday":"I ate an extra meal or snack yesterday","Food groups she ate yesterday (0-10)":"Food groups I ate yesterday (0-10)","Birth plan (tick what is ready)":"My birth plan (tick what is ready)",
+ "Woman can name 3 danger signs":"I can name 3 danger signs","Woman's MUAC (cm)":"My MUAC (cm)","Mother danger signs (tick any present)":"My own danger signs after the birth (tick any present)",
+ "Mother and baby checked by a health worker within 48 hours of birth":"My baby and I were checked by a health worker within 48 hours of birth",
+ "The child's father or the mother's partner went with them to at least one vaccination visit":"The child's father or my partner went with us to at least one vaccination visit",
+ "Mother uses a modern family planning method":"I use a modern family planning method","Is any other child under five in this household ill today?":"Is any other child under five in my household ill today?",
+ "For the diarrhoea: a CHW or volunteer counselled the family on ORS and zinc during the illness":"For the diarrhoea: the CHW or another volunteer counselled me on ORS and zinc during the illness"};
+const selfLab=(F,s)=>F&&F.self&&SELFQ[s]||s;
+const selfChip=(kind,p)=>selfMine(kind,p)?' <span class="chip info">'+esc(t(kind==="w"?"My own record":"My own child"))+"</span>":"";
+/* on the record itself: her own label for the volunteer, and for anyone else a note that this is a volunteer's own record */
+const selfTag=(kind,p)=>selfMine(kind,p)?selfChip(kind,p):selfOwner(kind,p)&&S.sess&&S.sess.role!=="chv"?' <span class="chip info">'+esc(t("A volunteer's own record"))+"</span>":"";
+const selfHh=id=>{const g=selfGroup(id),m=g&&by("w",g.pid);return m?m.hhId:null;};
+/* what she wrote at her last own check */
+function selfLast(p){const v=visitsOf(p.id).filter(v=>v.self&&v.commit).slice(-1)[0];return v?{d:v.date,txt:v.commit}:null;}
+function selfIntro(F,p){const l=selfLast(p);
+  return '<div class="note">'+esc(t(F.kind==="w"?"Answer for yourself. This check takes the place of a home visit. Your CHW sees what you record.":"Answer for your own child. This check takes the place of a home visit. Your CHW sees what you record."))+"</div>"+
+    (l?'<div class="note good">'+esc(t("At my last own check I wrote"))+" ("+l.d+"): <b>"+esc(l.txt)+"</b></div>":"");}
+const selfActQ=F=>'<div class="q"><label class="t" for="f_selfact">'+esc(t("One thing I will do this month (optional)"))+'</label><input id="f_selfact" type="text" maxlength="120" value="'+esc((F.keep||{}).f_selfact||"")+'"></div>';
+const selfActVal=()=>{const e=document.getElementById("f_selfact");return String((e&&e.value)||((UI.f&&UI.f.keep)||{}).f_selfact||"").trim().slice(0,120);};
+/* ----- the CHW's view: one row for each of her volunteers ----- */
+function selfRows(chwId){return S.staff.filter(w=>w.role==="chv"&&w.chwId===chwId).map(w=>{const g=selfGroup(w.id),m=g&&by("w",g.pid);if(!m)return {w,none:1};
+    const h=by("hh",m.hhId);if(!h||h.chvId!==w.id||!conVis(h.id))return {w,recs:[]};
+    const L=[];if(m.preg&&active(m))L.push(["w",m]);S.c.filter(c=>c.mId===m.id&&active(c)&&ageD(c)<730).forEach(c=>L.push(["c",c]));
+    const recs=L.map(([k,p])=>{const vs=visitsOf(p.id).filter(v=>v.role==="chv"&&v.slot!=="SK"),lv=vs[vs.length-1],own=vs.filter(v=>v.self),lo=own[own.length-1],ns=nextSlot(k,p,"fort"),late=ns?diff(TODAY,ns.due):0,fl=[];
+      if(late>SELFLATE)fl.push(["bad","Own check late"]);
+      if(lo&&lo===lv){if(danger({a:lo.a||{}},p).length)fl.push(["bad","Danger sign at her own check"]);if(lo.support&&!lo.supportDone)fl.push(["warn","She asked for a visit"]);
+        if(k==="c"&&lo.a&&lo.a.c_muac&&lo.a.c_muac<12.5&&!visitsOf(p.id).some(v=>v.role==="chw"&&v.date>=lo.date&&v.a&&v.a.c_muac))fl.push(["warn","Low MUAC, measured by herself: measure again"]);}
+      if(S.r.some(r=>r.subj===p.id&&r.st==="open"))fl.push(["bad","Referral not yet completed"]);
+      return {k,p,last:lv&&lv.date,own:!!(lo&&lo===lv),fl};});
+    return {w,m,recs};});}
+const SELFLATE=14;   // days past the due date before an own check is flagged to the CHW
+function selfChwCard(chwId,flagged){const R=selfRows(chwId),none=R.filter(r=>r.none).length,has=R.filter(r=>r.recs&&r.recs.length),show=flagged?has.filter(r=>r.recs.some(x=>x.fl.length)):has;
+  if(flagged&&!show.length)return "";
+  const row=r=>'<div style="border-top:1px solid var(--line);padding:10px 0"><b>'+esc(r.w.name)+"</b>"+r.recs.filter(x=>!flagged||x.fl.length).map(x=>'<div class="row" style="margin-top:6px"><div class="grow"><span class="small">'+nameOf(x.k,x.p)+'</span><div class="small muted">'+esc(x.last?t(x.own?"Last own check":"Last home visit")+": "+x.last:t("No own check yet"))+"</div></div>"+
+      '<button data-act="person" data-kind="'+x.k+'" data-id="'+x.p.id+'">'+esc(t("See record"))+"</button></div>"+(x.fl.length?'<div class="row">'+x.fl.map(f=>'<span class="chip '+f[0]+'">'+esc(t(f[1]))+"</span>").join("")+"</div>":"")).join("")+"</div>";
+  return '<div class="card" id="selfcard"><h2>'+esc(t("Volunteers' own checks"))+" "+inf(t("Volunteers' own checks"),esc(t("A volunteer is one of the women of her group. For her own pregnancy and her own children under two she does an own check each month in place of a home visit: the same questions, answered for herself.")),esc(t("You are the second pair of eyes. Your scheduled visits to her go on as before. At them, look at what she recorded, and measure her child's arm yourself when her own reading was low.")),esc(tf("An own check is marked late when it is more than {0} days past its date.",SELFLATE)))+"</h2>"+
+    (flagged?'<p class="small muted">'+esc(t("Own checks that are late, or that raised something to follow up."))+"</p>":"")+
+    (show.length?show.map(row).join(""):'<p class="muted">'+esc(t("No volunteer has a pregnancy or a child under two of her own on record."))+"</p>")+
+    (!flagged&&none?'<p class="small muted" style="margin-top:10px">'+esc(tf("Volunteers with no own record chosen: {0}. The Administrator chooses it when recording the volunteer on the map of Neighbor Groups.",none))+"</p>":"")+"</div>";}
+/* ----- Reports: one small card ----- */
+function selfRep(V,chws){const ids=new Set((chws||[]).map(c=>c.id)),vols=S.staff.filter(w=>w.role==="chv"&&ids.has(w.chwId)),own=V.filter(v=>v.self&&v.slot!=="SK");let has=0,late=0,linked=0;
+  for(const c of chws||[])for(const r of selfRows(c.id)){if(!r.none)linked++;if(r.recs&&r.recs.length){has++;if(r.recs.some(x=>x.fl.some(f=>f[1]==="Own check late")))late++;}}
+  return '<div class="card"><h3>Volunteers\' own checks</h3>'+tbl("selfchk","Volunteers' own checks",["Measure","Number"],[["Volunteers",vols.length],["Volunteers whose own record is chosen",linked],["of these, with a pregnancy or a child under two of their own today",has],["Own checks saved in the period",own.length],["Arm measurements (MUAC) in own checks, measured by the mother herself",own.filter(v=>v.a&&v.a.c_muac).length],["Volunteers with an own check more than "+SELFLATE+" days late today",late]],{num:[1]})+
+    '<p class="small muted">A volunteer is one of the women of her group. For her own pregnancy and her own children under two she answers the questions of the monthly visit for herself. An own check counts as a volunteer home visit, and its answers are counted in the practices above. It carries no location record, so it is left out of "Where visits were recorded".</p></div>';}
+/* example data: each example volunteer is one of the women of her own households. The woman takes the volunteer's name, so that the example workers keep theirs. */
+function exSelf(){for(const g of PLAN.g){if(!g.ln)continue;const hs=new Set(S.hh.filter(h=>h.chvId===g.ln&&!exDemo(h)).map(h=>h.id)),W=S.w.filter(w=>hs.has(w.hhId)&&active(w)).sort((a,b)=>a.id<b.id?-1:1);if(!W.length)continue;
+    const w=W[W.length-1],s=by("staff",g.ln);g.pid=w.id;if(s){w.name=s.name;}}
+  const own=new Map();for(const g of PLAN.g)if(g.pid){own.set(g.pid,g.ln);for(const c of S.c)if(c.mId===g.pid)own.set(c.id,g.ln);}
+  for(const v of S.v)if(v.role==="chv"&&own.get(v.subj)===v.by)v.self=1;}   // her past monthly visits to herself and her own children are own checks
+/* an own check carries no location record: called after the example location records are made, so that their random sequence is unchanged */
+function exSelfLoc(){for(const v of S.v)if(v.self){delete v.gl;delete v.gps;}}
+Object.assign(SW,{"My own check":"Ukaguzi wangu mwenyewe","A volunteer's own record":"Rekodi ya mjitolea mwenyewe","My next own check":"Ukaguzi wangu ujao","My own record":"Rekodi yangu mwenyewe","My own child":"Mtoto wangu mwenyewe",
+ "Answer for yourself. This check takes the place of a home visit. Your CHW sees what you record.":"Jijibu mwenyewe. Ukaguzi huu unachukua nafasi ya ziara ya nyumbani. CHW wako ataona unachorekodi.",
+ "Answer for your own child. This check takes the place of a home visit. Your CHW sees what you record.":"Jibu kuhusu mtoto wako mwenyewe. Ukaguzi huu unachukua nafasi ya ziara ya nyumbani. CHW wako ataona unachorekodi.",
+ "At my last own check I wrote":"Katika ukaguzi wangu uliopita niliandika","One thing I will do this month (optional)":"Jambo moja nitakalofanya mwezi huu (si lazima)",
+ "Danger signs. Go to the health facility now.":"Dalili za hatari. Nenda kituo cha afya sasa.","Touch Save now. Tell your CHW by phone if you can. The other questions are not needed today.":"Gusa Hifadhi sasa. Mwambie CHW wako kwa simu ukiweza. Maswali mengine hayahitajiki leo.",
+ "Ask my CHW to visit me":"Mwombe CHW wangu anitembelee","Save my check":"Hifadhi ukaguzi wangu","My own check is saved.":"Ukaguzi wangu umehifadhiwa.",
+ "My own check is saved. Danger sign: go to the health facility now.":"Ukaguzi wangu umehifadhiwa. Dalili ya hatari: nenda kituo cha afya sasa.",
+ "A referral is on record, and your CHW is asked to visit. Do not wait for her: go now, and tell her by phone if you can.":"Rufaa imerekodiwa, na CHW wako ameombwa akutembelee. Usimsubiri: nenda sasa, na umwambie kwa simu ukiweza.",
+ "own check":"ukaguzi wa mwenyewe","(my own household)":"(kaya yangu mwenyewe)","Your own checks are counted here too: {0} so far.":"Ukaguzi wako mwenyewe umehesabiwa hapa pia: {0} hadi sasa.",
+ "My danger signs in pregnancy (tick any present)":"Dalili zangu za hatari wakati wa ujauzito (chagua zilizopo)",
+ "My husband or partner went with me to at least one antenatal contact in this pregnancy":"Mume au mwenzi wangu aliandamana nami kliniki ya wajawazito angalau mara moja katika ujauzito huu",
+ "I have no partner":"Sina mwenzi","I took iron-folic acid yesterday":"Nilimeza madini ya chuma na foliki jana","I slept under a treated net last night":"Nililala ndani ya chandarua chenye dawa jana usiku",
+ "I ate an extra meal or snack yesterday":"Nilikula mlo wa ziada au kitafunwa jana","Food groups I ate yesterday (0-10)":"Makundi ya vyakula niliyokula jana (0-10)","My birth plan (tick what is ready)":"Mpango wangu wa kujifungua (chagua vilivyo tayari)",
+ "I can name 3 danger signs":"Ninaweza kutaja dalili 3 za hatari","My MUAC (cm)":"MUAC yangu (sm)","My own danger signs after the birth (tick any present)":"Dalili zangu za hatari baada ya kujifungua (chagua zilizopo)",
+ "My baby and I were checked by a health worker within 48 hours of birth":"Mimi na mtoto wangu tulikaguliwa na mhudumu wa afya ndani ya saa 48 baada ya kuzaliwa",
+ "The child's father or my partner went with us to at least one vaccination visit":"Baba wa mtoto au mwenzi wangu aliandamana nasi kwenda kupata chanjo angalau mara moja",
+ "I use a modern family planning method":"Ninatumia njia ya kisasa ya uzazi wa mpango","Is any other child under five in my household ill today?":"Je, kuna mtoto mwingine chini ya miaka mitano katika kaya yangu aliye mgonjwa leo?",
+ "For the diarrhoea: the CHW or another volunteer counselled me on ORS and zinc during the illness":"Kwa kuharisha: CHW au mjitolea mwingine alinishauri kuhusu ORS na zinki wakati wa ugonjwa",
+ "Volunteers' own checks":"Ukaguzi wa wajitolea wenyewe","Last own check":"Ukaguzi wake wa mwisho","Last home visit":"Ziara ya nyumbani ya mwisho","No own check yet":"Bado hakuna ukaguzi wake",
+ "Own check late":"Ukaguzi wake umechelewa","Danger sign at her own check":"Dalili ya hatari katika ukaguzi wake mwenyewe","She asked for a visit":"Ameomba kutembelewa","Low MUAC, measured by herself: measure again":"MUAC ya chini, amepima mwenyewe: pima tena",
+ "A volunteer is one of the women of her group. For her own pregnancy and her own children under two she does an own check each month in place of a home visit: the same questions, answered for herself.":"Mjitolea ni mmoja wa wanawake wa kikundi chake. Kwa ujauzito wake mwenyewe na watoto wake walio chini ya miaka miwili, hufanya ukaguzi wake mwenyewe kila mwezi badala ya ziara ya nyumbani: maswali yaleyale, akijijibu mwenyewe.",
+ "You are the second pair of eyes. Your scheduled visits to her go on as before. At them, look at what she recorded, and measure her child's arm yourself when her own reading was low.":"Wewe ni jicho la pili. Ziara zako zilizopangwa kwake zinaendelea kama kawaida. Katika ziara hizo, angalia alichorekodi, na upime mkono wa mtoto wake wewe mwenyewe pale kipimo chake kilipokuwa cha chini.",
+ "An own check is marked late when it is more than {0} days past its date.":"Ukaguzi wa mwenyewe huwekwa alama ya kuchelewa unapopita tarehe yake kwa zaidi ya siku {0}.",
+ "Own checks that are late, or that raised something to follow up.":"Ukaguzi uliochelewa, au ulioibua jambo la kufuatilia.","No volunteer has a pregnancy or a child under two of her own on record.":"Hakuna mjitolea mwenye ujauzito au mtoto wake chini ya miaka miwili aliyerekodiwa.",
+ "Volunteers with no own record chosen: {0}. The Administrator chooses it when recording the volunteer on the map of Neighbor Groups.":"Wajitolea ambao rekodi yao wenyewe haijachaguliwa: {0}. Msimamizi huichagua anapomrekodi mjitolea kwenye ramani ya Vikundi vya Majirani."});
 /* Keep the reader's place when the page is redrawn after an answer is touched.
    On iPad and iPhone the page could jump back to the top: while the old screen is being replaced the page is briefly shorter,
    the browser moves the view up, and that late move can win over the Register's own scrollTo. Two guards:
@@ -3921,7 +4019,7 @@ document.addEventListener("click",e=>{
   if(A==="sibsave"){stash();const F=UI.f,hh=by("hh",F.hh),nm=val("f_name"),dob=val("f_dob");if(!hh)return;if(!nm||!dob||diff(TODAY,dob)<730||diff(TODAY,dob)>1825){$("#sibmsg").textContent=t("Enter a name and a date of birth between 2 and 5 years ago.");return;}
     const c=sibAdd(hh,{name:nm,sex:F.a.sex===1?"m":"f",dob});return go("visit",{kind:"c",id:c.id,slot:"SK",a:{}});}
   if(A==="ctgo"){const pv=subj(d.kind,d.id),hh=by("hh",pv.hhId)||{},ok=hh.ph&&hh.ph.n&&msgOk(hh);return go("contact",{kind:d.kind,pid:d.id,opt:d.opt,how:ok&&hh.ph.pref!=="v"?"text":"call"});}   // build 0.52
-  if(A==="visit"){const pv=subj(d.kind,d.id);return go("visit",{kind:d.kind,id:d.id,slot:d.slot,a:{},cvAsk:!!pv&&conAsk(pv.hhId)});}
+  if(A==="visit"){const pv=subj(d.kind,d.id),self=selfMine(d.kind,pv);return go("visit",{kind:d.kind,id:d.id,slot:d.slot,a:{},self,cvAsk:!self&&!!pv&&conAsk(pv.hhId)});}   // build 0.56: a volunteer's own record or own child
   if(A==="askchw"){const c=by("c",d.id);if(!c)return;c.ask={date:TODAY,by:S.sess.id};put("c",c);return render();}
   if(A==="savevisit")return saveVisit();
   if(A==="addp")return go("addp",{kind:d.kind,hh:d.hh,a:{}});
