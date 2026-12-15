@@ -514,10 +514,16 @@ end $$;
 revoke execute on function public.cbio_map_put(text, text, int, int, text, jsonb), public.cbio_map_reset(text), public.cbio_map_info(text), public.cbio_map_get(text, text, int) from public;
 grant execute on function public.cbio_map_put(text, text, int, int, text, jsonb), public.cbio_map_reset(text), public.cbio_map_info(text), public.cbio_map_get(text, text, int) to anon, authenticated;
 
+-- The ping both reads a table and writes one row, since Supabase flagged the project as inactive
+-- while the job only read every 3 days (Dec 2026). The job now runs daily.
+create table if not exists public.cbio_keepalive (id int primary key default 1 check (id = 1), pinged_at timestamptz not null default now());
+alter table public.cbio_keepalive enable row level security;
 create or replace function public.cbio_ping()
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform count(*) from public.cbio_workers;
+  insert into public.cbio_keepalive (id, pinged_at) values (1, now())
+    on conflict (id) do update set pinged_at = excluded.pinged_at;
   return jsonb_build_object('ok', true, 'at', now());
 end $$;
 revoke execute on function public.cbio_ping() from public;
