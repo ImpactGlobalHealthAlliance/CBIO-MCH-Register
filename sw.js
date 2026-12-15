@@ -1,6 +1,6 @@
 // Service worker: keeps the app available with no connection.
 // Change VERSION whenever index.html changes, so tablets fetch the new files.
-const VERSION = "cbio-mch-register-0.56";
+const VERSION = "cbio-mch-register-0.57";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "img/logo-igha.png", "img/logo-cbioigh.png",
   "map/default.js?v=4", "map/kenema.js?v=1", "pages/anc.jpg", "pages/bf.jpg", "pages/cf.jpg", "pages/cord.jpg", "pages/deworm.jpg", "pages/ebf.jpg", "pages/eibf.jpg", "pages/feces.jpg", "pages/fever.jpg", "pages/fp.jpg", "pages/hiv.jpg", "pages/hw.jpg", "pages/ifa.jpg", "pages/itn.jpg", "pages/lat.jpg", "pages/mdanger.jpg", "pages/mdd.jpg", "pages/meal.jpg", "pages/ndanger.jpg", "pages/ors.jpg", "pages/partner.jpg", "pages/pdanger.jpg", "pages/plan.jpg", "pages/pnc.jpg", "pages/pneu.jpg", "pages/td.jpg", "pages/vax.jpg", "pages/vita.jpg", "pages/warm.jpg", "pages/water.jpg"];
 

@@ -106,5 +106,20 @@ async def main():
         await ev("(()=>{const g=selfGroup('s_chv00'),c=S.c.find(x=>x.mId===g.pid&&active(x));put('v',{id:uid('v'),subj:c.id,kind:'c',hhId:c.hhId,slot:stageAt('c',c,TODAY),date:addD(TODAY,-2),by:'s_chv00',role:'chv',self:1,a:{c_danger:[],c_now:[],c_ill:[],c_muac:12.1,o_sick:0}});go('qivc')})()"); await pg.wait_for_timeout(500)
         await ev("[...document.querySelectorAll('body *')].forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.position='static'});[...document.querySelectorAll('#selfcard > div')].slice(6).forEach(e=>e.style.display='none')")
         await pg.wait_for_timeout(300); await pg.locator("#selfcard").screenshot(path=os.path.join(OUT, "own_card.png"))
+        # build 0.57: signs of dehydration, the food groups, and the mother who says she is pregnant again
+        await pg.goto(URL + "#example"); await pg.wait_for_timeout(3500); await role("chv|s_chv00|ke")
+        K = "S.c.find(x=>active(x)&&by('hh',x.hhId).chvId==='s_chv00'&&ageD(x)>280&&ageD(x)<540&&pregAsk(x)&&!selfOwner('c',x))"
+        HIDE = "[...document.querySelectorAll('#app .q')].forEach(q=>{if(!RE.test(q.textContent))q.style.display='none'});[...document.querySelectorAll('#app .card > .note, #app .card > .row, #app .card > p, #app .card > label, #app .card > textarea')].forEach(n=>n.style.display='none')"
+        await ev("(()=>{const c=" + K + ";window.__pk=c.id;go('visit',{kind:'c',id:c.id,slot:stageAt('c',c,TODAY),a:{c_danger:[],c_ill:[],c_now:[0],c_dehy:[]}});window.scrollTo(0,0)})()"); await pg.wait_for_timeout(500)
+        await ev("[...document.querySelectorAll('body *')].forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.position='static'})")
+        await ev("(()=>{const RE=/ill today|dehydration/;" + HIDE + "})()"); await pg.wait_for_timeout(300)
+        await pg.locator("#app .card").first.screenshot(path=os.path.join(OUT, "q_dehy.png"))
+        await ev("(()=>{const c=by('c',window.__pk);go('visit',{kind:'c',id:c.id,slot:stageAt('c',c,TODAY),a:{c_danger:[],c_ill:[],c_now:[],c_fg:[0,1,2,7],c_mdd:4}});window.scrollTo(0,0)})()"); await pg.wait_for_timeout(500)
+        await ev("[...document.querySelectorAll('body *')].forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.position='static'})")
+        await ev("(()=>{const RE=/Food groups/;" + HIDE + "})()"); await pg.wait_for_timeout(300)
+        await pg.locator("#app .card").first.screenshot(path=os.path.join(OUT, "q_fg.png"))
+        await ev("(()=>{const c=by('c',window.__pk);put('v',{id:uid('v'),subj:c.id,kind:'c',hhId:c.hhId,slot:stageAt('c',c,TODAY),date:TODAY,by:S.sess.id,role:'chv',a:{c_danger:[],c_now:[],c_ill:[],c_preg:0,o_sick:0}});VIX=null;go('person',{kind:'c',id:c.id});window.scrollTo(0,0)})()"); await pg.wait_for_timeout(500)
+        await ev("[...document.querySelectorAll('body *')].forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.position='static'});const pc=document.getElementById('pregcard'),card=pc.closest('.card');[...document.querySelectorAll('#app>*')].forEach(n=>{if(n!==card&&!n.contains(pc))n.style.display='none'})"); await pg.wait_for_timeout(300)
+        await pg.locator("#app").screenshot(path=os.path.join(OUT, "preg_card.png"))
         await b.close()
 asyncio.run(main())

@@ -456,6 +456,9 @@ const PD=["Vaginal bleeding","Severe headache or blurred vision","Convulsions","
 const MD=["Heavy bleeding","Fever or chills","Foul-smelling discharge","Severe headache or convulsions","Painful, hot or swollen breast","Feeling very sad or unable to care for baby"];
 const ND=["Not feeding well","Convulsions","Fast breathing (60 or more per minute)","Severe chest in-drawing","Feels hot (fever)","Feels cold","Moves only when stimulated or not at all","Yellow palms or soles","Umbilicus red or draining pus"];
 const CD=["Cannot drink or breastfeed","Vomits everything","Convulsions","Unusually sleepy or unconscious","Fast or difficult breathing","Chest in-drawing","Fever for 7 days or more","Blood in stool","Diarrhoea for 14 days or more","Swelling of both feet"];
+const DEHY=["Sunken eyes","Skin pinch goes back slowly"];   // build 0.57: signs of dehydration, asked when diarrhoea is ticked
+const FG=["Breast milk","Grains, roots, tubers or plantain (maize, rice, bread, potato, cassava)","Beans, peas, lentils, groundnuts or seeds","Milk, yoghurt or cheese","Meat, fish, chicken or liver","Eggs",
+  "Orange fruits and vegetables, or dark green leaves (mango, pawpaw, carrot, pumpkin, green leaves)","Other fruits and vegetables (banana, tomato, onion, cabbage, avocado)"];   // build 0.57: the eight food groups of the WHO and UNICEF indicator
 const NB=["N1","N3","N7"],INF=["W6","W14","M6","M9","M18"],PR=["P1","P2"];
 // id, type, label, slots, role ('chv' = both tiers ask it, 'chw' = CHW only), options, condition
 const QS=[
@@ -491,6 +494,7 @@ const QS=[
  ["n_rr","rr","Breaths per minute",["N1","FC"],"chw"],
  ["c_danger","multi","Child danger signs (tick any present)",INF.concat("FC","SK","FZ","FM","FRC"),"chv",CD,(a,s,sl)=>sl!=="SK"||!(s&&s.dob&&ageD(s)<60)],
  ["c_now","multi","Is the child ill today? (tick any)",INF.concat("FC","SK"),"chv",["Diarrhoea","Cough or difficult breathing","Fever"],null,1],   // build 0.50: the sick child today
+ ["c_dehy","multi","Signs of dehydration (tick any present)",INF.concat("FC","SK"),"chv",DEHY,a=>(a.c_now||[]).includes(0)],   // build 0.57: asked only when diarrhoea is ticked
  ["c_rr","rr","Breaths in one full minute, counted while the child is calm",INF.concat("SK"),"chv",null,a=>(a.c_now||[]).includes(1)],
  ["c_vax","vax","Vaccines on the card (tick each one given)",["N7"].concat(INF,"FZ"),"chv"],
  ["zd_why","multi","Why has the child had no vaccine yet? (tick any)",["FZ"],"chw",["The child health card is lost","Never taken for vaccines","The family is opposed to vaccines","Too far, or no transport","No time, or the cost","The child was ill","Another reason"],a=>!(a.c_vax||[]).includes("PENTA1"),1],   // build 0.52: the find-the-barrier visit
@@ -509,9 +513,10 @@ const QS=[
  ["c_mal","yn","Tested for malaria the same or next day",INF,"chv",null,a=>(a.c_ill||[]).includes(2)],
  ["n_itn","yn","Baby slept under a treated net last night",["N7","W14","M6","M9","M18"],"chv"],
  ["c_fp","yn","Mother uses a modern family planning method",INF,"chv"],
+ ["c_preg","pick","Is the mother pregnant again?",["W14","M6","M9","M18"],"chv",["Yes","No","Not sure"],(a,s)=>pregAsk(s)],   // build 0.57
  ["c_muac","num","Child's MUAC (cm)",["M6","M9","M18","FC","FM"],"chv"],
  ["c_cf","yn","Started soft foods at 6 months",["M6"],"chv"],
- ["c_mdd","num","Food groups eaten yesterday (0-8)",["M9","M18","FM"],"chv"],
+ ["c_mdd","fg","Food groups the child ate yesterday (tick each one)",["M9","M18","FM"],"chv",FG,null,1],   // build 0.57: ticked one by one (c_fg); c_mdd keeps the count
  ["fu_better","pick","Since the visit to the health facility, the illness is",["FRW","FRC"],"chw",["Better","The same","Worse"]],   // build 0.52: follow-up after a referral
  ["fu_tx","pick","Taking the treatment as the facility said",["FRW","FRC"],"chw",["Yes","No","No treatment was given"]],
  ["c_bf","yn","Still breastfeeding",["M9","M18"],"chv"],
@@ -520,7 +525,7 @@ const QS=[
  ["o_sick","yn","Is any other child under five in this household ill today?",PR.concat(NB,INF),"chv"],   // build 0.50: brothers and sisters under five
  ["x_tx","multi","Treatment given",["FC"],"chw",["ORS and zinc","Amoxicillin","Malaria treatment after positive test"],()=>!!S.cfg.ccm,1]   // build 0.50: only where CHWs treat (community case management)
 ].map(q=>({id:q[0],ty:q[1],label:q[2],slots:q[3],role:q[4],opts:q[5],cond:q[6],neutral:q[7]}));
-const NEWQ=new Set(["fu_went","zd_why","zd_plan","fu_better","fu_tx","p_anc1","p_partner","c_partner","c_p1e","c_p3e","c_dcare","c_dcoun","c_pcare","c_fcare","c_now","c_rr","o_sick"]);   // added in builds 0.48-0.50: the example data fills them from a random sequence of their own, so that every older example record stays as it was
+const NEWQ=new Set(["fu_went","zd_why","zd_plan","fu_better","fu_tx","p_anc1","p_partner","c_partner","c_p1e","c_p3e","c_dcare","c_dcoun","c_pcare","c_fcare","c_now","c_rr","o_sick","c_dehy","c_preg"]);   // added in builds 0.48-0.50: the example data fills them from a random sequence of their own, so that every older example record stays as it was
 const SLOTNAME={FB:"Follow-up visit: blood pressure",FZ:"Visit: why no vaccines yet",FS:"Follow-up visit: small baby",FM:"Follow-up visit: arm measurement",FRW:"Follow-up visit after referral",FRC:"Follow-up visit after referral",SK:"Sick child check",P1:"Pregnancy visit 1",P2:"Pregnancy visit 2 (birth plan)",N1:"Newborn day 1-2",N3:"Newborn day 3",N7:"Newborn day 7",W6:"6 weeks",W14:"14 weeks",M6:"6 months",M9:"9 months",M18:"18 months",FW:"Follow-up visit",FC:"Follow-up visit"};
 const MALQ=["p_itn","n_itn","c_mal"]; // asked only in malaria-endemic areas
 function questions(slot,role,a,subj){return QS.filter(q=>q.slots.includes(slot)&&(q.role==="chv"||role==="chw")&&(!q.cond||q.cond(a,subj,slot))&&(S.cfg.malaria!==false||!MALQ.includes(q.id)));}
@@ -582,6 +587,7 @@ function dueAct(r,role){const kind=r.kind,p=r.p,id=p.id,hh=by("hh",p.hhId)||{},c
     if(x.va)return '<button class="pri" data-act="va" data-id="'+x.va+'">'+esc(t("Verbal autopsy"))+"</button>";
     if(x.slot)return vb(x.slot,self&&x.slot!=="SK"?"My own check":t("Start visit")+": "+x.txt.split(": ").slice(1).join(": "));   // build 0.56
     if(x.k==="ref"&&(chw||role==="chv"))return '<button class="pri" data-act="fu" data-id="'+x.rid+'">'+esc(t("Follow up the referral"))+"</button>";
+    if(x.k==="preg"&&(chw||role==="chv"))return pregBtn(p);   // build 0.57
     if(!chw&&role!=="chv")continue;
     if(chw&&x.k==="fu")return vb(kind==="w"?"FRW":"FRC","Follow-up visit after referral");
     if(chw&&x.k==="sup")return vb(kind==="w"?"FW":"FC","Follow-up visit: the volunteer asked");
@@ -623,6 +629,7 @@ function tasks(kind,p,role){ // -> [{pri,txt,cls,act}]
     else if(seen&&od.length&&!ctRecent(p.id,"vax",14))T.push({pri:2,txt:t("Vaccine overdue")+": "+od.slice(0,4).join(", ")+(od.length>4?" +"+(od.length-4):""),cls:"warn",k:"vax"});
     if(p.small&&a<28&&!fuRecent(p.id,null,4))T.push({pri:2,txt:t("Small baby: extra visits"),cls:"warn",k:"sb"});
     const m=last(p.id,"c_muac");if(m!==undefined&&a>=180&&!fuRecent(p.id,"FM",14)){if(m<11.5)T.push({pri:1,txt:t("Severe acute malnutrition")+" (MUAC "+m+")",cls:"bad",k:"mu"});else if(m<12.5)T.push({pri:2,txt:t("Low MUAC")+" ("+m+")",cls:"warn",k:"mu"});}
+    if(pregSaid(p))T.push({pri:2,txt:t("Mother says she is pregnant: register the pregnancy"),cls:"warn",k:"preg"});   // build 0.57
   }
   return T.sort((a,b)=>a.pri-b.pri);
 }
@@ -1039,7 +1046,7 @@ function vPerson(){
   if(active(p))h+=conBar(hh)+phCard(hh);
   if(kind==="w"&&p.preg)h+="<p>"+esc(t("Expected date of delivery"))+": <b>"+p.edd+"</b></p>";
   if(kind==="c")h+="<p>"+esc(t("Date of birth"))+": <b>"+p.dob+"</b>"+(p.bw?" · "+p.bw+" g":"")+"</p>"+(ageD(p)>=730&&active(p)?'<p class="note">'+esc(t("This child is over 24 months. Routine home visits have ended."))+" "+esc(t(ro==="chv"?"When you hear that the child is ill or not growing well, ask the CHW to visit.":"A visit is made when the volunteer asks for one."))+"</p>":"");
-  h+='<div class="row">'+T.map(x=>'<span class="chip '+x.cls+'">'+esc(x.txt)+"</span>").join("")+"</div>";
+  h+='<div class="row">'+T.map(x=>'<span class="chip '+x.cls+'">'+esc(x.txt)+"</span>").join("")+"</div>"+pregCard(kind,p);
   if(active(p)&&ro!=="admin"&&ro!=="fac"){const ns=nextSlot(kind,p);h+='<div class="row">'+
     (ns&&diff(TODAY,ns.due)>=-(ns.fn?3:14)?'<button class="pri" data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+ns.slot+'">'+esc(t(ns.fn&&selfMine(kind,p)?"My own check":"Start visit"))+(ns.fn?"":": "+esc(t(SLOTNAME[ns.slot])))+"</button>":ns?'<span class="chip info">'+(ns.fn&&selfMine(kind,p)?esc(t("My next own check"))+": "+ns.due:esc(t("Next visit"))+": "+esc(t(SLOTNAME[ns.slot]))+" · "+ns.due)+"</span>":"")+
     (ro==="chw"?'<button data-act="visit" data-kind="'+kind+'" data-id="'+id+'" data-slot="'+(kind==="w"?"FW":"FC")+'">'+esc(t("Follow-up visit"))+"</button>":"")+
@@ -1069,6 +1076,7 @@ function vNotes(v,p){const a=v.a||{},o=danger({a},p).map(t);
   const fb=opt("fu_better");if(fb)o.push(t("Since the visit to the health facility")+": "+fb);
   if(a.fu_went===1)o.push(t("Has not yet gone to the health facility"));
   if(v.support)o.push(t("CHW support requested"));
+  if(a.c_preg===0)o.push(t("Mother says she is pregnant again"));   // build 0.57
   return o;}
 function histCard(kind,p,vs){const nm=id=>(by("staff",id)||{}).name||"",RL={chv:"CGV",chw:"CHW",sup:"Supervisor"};
   const R=S.r.filter(r=>r.subj===p.id).map(r=>({d:r.date,r}));const D=S.d.filter(d=>d.subj===p.id).map(d=>({d:d.date,dd:d}));
@@ -1100,7 +1108,8 @@ function vVisit(){if(UI.f.cvAsk)return conVisitCard();
   const qs=pzQs(F.slot,role,F.a,p).filter(q=>!dz.length||F.a[q.id]!==undefined||(["p_sys","p_dia"].includes(q.id)&&(F.a.p_sys!==undefined||F.a.p_dia!==undefined)));   // the two blood pressure numbers stay together
   const mins=Math.max(1,Math.round(qs.length*0.6));
   let h='<div class="card"><div class="row"><div class="grow"><h1>'+esc(t(own?"My own check":SLOTNAME[F.slot]))+"</h1><p>"+nameOf(F.kind,p)+(own?' <span class="muted small">· '+esc(t(SLOTNAME[F.slot]))+"</span>":"")+'</p></div><span class="chip info">'+qs.length+" "+esc(t("items"))+" · "+esc(t("about"))+" "+mins+" "+esc(t("min"))+'</span></div>'+(own?selfIntro(F,p):"")+'<div id="qs">'+qs.map(q=>qHtml(q,F,p)).join("")+"</div>";
-  if(dz.length)h+=F.self?'<div class="note bad"><b>'+esc(t("Danger signs. Go to the health facility now."))+"</b> "+esc(dz.map(t).join("; "))+". "+esc(t("Touch Save now. Tell your CHW by phone if you can. The other questions are not needed today."))+"</div>":'<div class="note bad"><b>'+esc(t("Danger signs. Refer now."))+"</b> "+esc(dz.map(t).join("; "))+". The other questions are not needed today. Touch Save now, and help the family to leave for the health facility.</div>";
+  if(dz.length)h+=F.self?'<div class="note bad"><b>'+esc(t("Danger signs. Go to the health facility now."))+"</b> "+esc(dz.map(t).join("; "))+". "+esc(t("Touch Save now. Tell your CHW by phone if you can. The other questions are not needed today."))+"</div>":'<div class="note bad"><b>'+esc(t("Danger signs. Refer now."))+"</b> "+esc(dz.map(t).join("; "))+". "+esc(t("The other questions are not needed today. Touch Save now, and help the family to leave for the health facility."))+"</div>";
+  if(dz.length&&(F.a.c_dehy||[]).length)h+='<div class="note warn">'+esc(t("Signs of dehydration: give ORS in small sips now and on the way to the health facility."))+"</div>";   // build 0.57
   if(!dz.length)h+=sickNote(F,p);   // build 0.50
   if(!dz.length&&F.slot==="FZ")h+=zdNote(F);   // build 0.52
   if(!dz.length&&F.miss&&F.miss.some(id=>F.a[id]===undefined))h+='<div class="note warn">'+esc(t("Answer every question marked in red. In a list, choose None of the above if nothing applies."))+"</div>";
@@ -1113,12 +1122,13 @@ function qHtml(q,F,p){const a=F.a[q.id];let b="";
   if(q.ty==="yn")b='<div class="seg"><button data-ans="'+q.id+'" data-v="1" class="'+(a===1?"on":"")+'">'+esc(t("Yes"))+'</button><button data-ans="'+q.id+'" data-v="0" class="'+(a===0?"on":"")+'">'+esc(t("No"))+"</button></div>";
   else if(q.ty==="pick")b='<div class="seg">'+q.opts.map((o,i)=>'<button data-ans="'+q.id+'" data-v="'+i+'" class="'+(a===i?"on":"")+'">'+esc(t(selfLab(F,o)))+"</button>").join("")+"</div>";
   else if(q.ty==="multi")b='<div class="seg multi'+(q.neutral?" neutral":"")+'">'+q.opts.map((o,i)=>'<button data-multi="'+q.id+'" data-v="'+i+'" class="'+((a||[]).includes(i)?"on":"")+'">'+esc(t(o))+"</button>").join("")+'<button data-none="'+q.id+'" class="none'+(Array.isArray(a)&&!a.length?" on":"")+'">'+esc(t("None of the above"))+"</button>"+"</div>";
+  else if(q.ty==="fg")b=fgHtml(q,F);   // build 0.57
   else if(q.ty==="num")b=numBox(q.id,'id="q_'+q.id+'" data-num="'+q.id+'"',a,(F.nerr||{})[q.id]);
   else if(q.ty==="rr"){const cut=rrCut(p),has=a!==undefined&&a!==null&&a!=="";b='<div class="row" style="align-items:flex-start"><div>'+numBox(q.id,'id="q_'+q.id+'" data-num="'+q.id+'"',a,(F.nerr||{})[q.id])+'</div><button data-act="rr" data-q="'+q.id+'">'+esc(t(has?"Count again":"Count breaths"))+'</button></div><div id="rrbox"></div>'+
     (q.id==="c_rr"?'<p class="small muted">'+esc(t("Count when the child is calm, not crying or feeding. Watch the chest or belly rise. Fast breathing for this age is"))+" "+cut+" "+esc(t("or more a minute."))+"</p>"+(has?'<p><span class="chip '+(+a>=cut?"bad":"good")+'">'+a+" · "+esc(t(+a>=cut?"Fast breathing: refer today":"Not fast breathing"))+"</span></p>":""):"");}
   else if(q.ty==="vax"){const due=S.cfg.vax.filter(x=>ageD(p)>=x[1]-3&&!(p.vax||{})[x[0]]);
     b=due.length?'<div class="seg multi neutral">'+due.map(x=>'<button data-vax="'+x[0]+'" class="'+((F.a.c_vax||[]).includes(x[0])?"on":"")+'">'+x[0]+"</button>").join("")+'<button data-none="'+q.id+'" class="none'+(Array.isArray(a)&&!a.length?" on":"")+'">'+esc(t("None of the above"))+"</button>"+"</div>":'<p class="note good" style="margin:4px 0">'+esc(t("Every vaccine due by this age is already recorded. Nothing to tick today."))+"</p>";}   // build 0.52: was a lone tick
-  return '<div class="q'+((F.miss||[]).includes(q.id)&&a===undefined?" miss":"")+'"><label class="t" for="q_'+q.id+'">'+esc(t(selfLab(F,q.label)))+"</label>"+(q.pz?'<p class="small muted">'+esc(t("A question from the project. Read it and the answers aloud as they are written, and do not suggest an answer."))+"</p>":"")+b+"</div>";
+  return '<div class="q'+((F.miss||[]).includes(q.id)&&a===undefined?" miss":"")+'"><label class="t" for="q_'+q.id+'">'+esc(t(selfLab(F,q.label)))+"</label>"+(q.pz?'<p class="small muted">'+esc(t("A question from the project. Read it and the answers aloud as they are written, and do not suggest an answer."))+"</p>":"")+qHint(q,F)+b+qNote(q,F)+"</div>";
 }
 const rrCut=p=>{const d=p&&p.dob?ageD(p):0;return d<60?60:d<365?50:40;};   // WHO fast-breathing cut-offs: under 2 months, 2 to 11 months, 12 to 59 months
 function danger(F,p){const a=F.a,o=[];
@@ -1126,13 +1136,14 @@ function danger(F,p){const a=F.a,o=[];
   if(a.n_temp>=37.5)o.push("Feels hot (fever)");if(a.n_temp&&a.n_temp<35.5)o.push("Feels cold");
   if(a.n_rr){const d=p.dob?ageD(p):0,lim=d<60?60:d<365?50:40;if(a.n_rr>=lim)o.push("Fast or difficult breathing");}
   if(a.c_rr&&a.c_rr>=rrCut(p))o.push("Fast or difficult breathing");   // build 0.50
+  if(dehyDz(a))o.push("Signs of dehydration");   // build 0.57
   if(a.fu_better===2)o.push("Worse since the visit to the health facility");   // build 0.52
   if(a.c_muac&&a.c_muac<11.5&&p.dob&&ageD(p)>=180)o.push("Severe acute malnutrition");
   if(a.p_sys>=140||a.p_dia>=90)o.push("High blood pressure");
   return [...new Set(o)];
 }
 function saveVisit(){if(UI.f.cvAsk)return;
-  const F0=UI.f,p0=subj(F0.kind,F0.id),sa=F0.self?selfActVal():"",miss=pzQs(F0.slot,S.sess.role,F0.a,p0).filter(q=>(q.ty==="rr"&&q.id==="c_rr"&&(F0.a.c_rr===undefined||F0.a.c_rr===""))||((q.ty==="multi"||(q.ty==="vax"&&S.cfg.vax.some(x=>ageD(p0)>=x[1]-3&&!(p0.vax||{})[x[0]])))&&!Array.isArray(F0.a[q.id]))||((q.ty==="yn"||q.ty==="pick")&&F0.a[q.id]===undefined));
+  const F0=UI.f,p0=subj(F0.kind,F0.id),sa=F0.self?selfActVal():"",miss=pzQs(F0.slot,S.sess.role,F0.a,p0).filter(q=>(q.ty==="rr"&&q.id==="c_rr"&&(F0.a.c_rr===undefined||F0.a.c_rr===""))||((q.ty==="multi"||(q.ty==="vax"&&S.cfg.vax.some(x=>ageD(p0)>=x[1]-3&&!(p0.vax||{})[x[0]])))&&!Array.isArray(F0.a[q.id]))||(q.ty==="fg"&&!Array.isArray(F0.a.c_fg))||((q.ty==="yn"||q.ty==="pick")&&F0.a[q.id]===undefined));
   if(miss.length&&!danger(F0,p0).length){F0.miss=miss.map(q=>q.id);return keep();}   // with a danger sign the visit saves at once
   if(!danger(F0,p0).length&&!F0.self&&locAsk(F0,p0))return keep();   // far from the household's house: the worker says where she is (src/loc.js); never with a danger sign
   if(!danger(F0,p0).length&&!F0.self)phCatchSave(F0,by("hh",p0.hhId));
@@ -1168,7 +1179,7 @@ function zdNote(F){const w=F.a.zd_why||[],L=[];if(!w.length)return '<div class="
 function sickRefs(a){if(S.cfg.ccm&&S.sess.role==="chw")return [];const n=a.c_now||[],o=[];if(n.includes(0))o.push("Diarrhoea today: zinc and a check");if(n.includes(2)&&S.cfg.malaria!==false)o.push("Fever today: malaria test the same day");return o;}
 function sickNote(F,p){const n=F.a.c_now||[];if(!n.length)return "";const L=[],ccm=S.cfg.ccm&&S.sess.role==="chw";
   const rr=F.a.c_rr!==undefined&&F.a.c_rr!==""?F.a.c_rr:F.a.n_rr;if(n.includes(1))L.push(rr===undefined||rr===""||rr===null?t("Cough or difficult breathing: count the child's breaths for one full minute with the button above."):t("Cough, breathing not fast: keep breastfeeding and giving fluids, soothe the throat with a safe home remedy, and go to the health facility at once if breathing becomes fast or difficult, the chest pulls in, or the child cannot drink."));
-  if(n.includes(0))L.push(t("Diarrhoea: give ORS after each loose stool, more breast milk and other fluids, and keep feeding.")+" "+t(ccm?"Give zinc for 10 days if you carry it, as the community case management guide says.":"The child needs zinc for 10 days: the Register adds a referral to the health facility.")+" "+t("Go at once if there is blood in the stool, the child cannot drink, or is very sleepy."));
+  if(n.includes(0))L.push(t("Diarrhoea: give ORS after each loose stool, more breast milk and other fluids, and keep feeding.")+" "+t(ccm?"Give zinc for 10 days if you carry it, as the community case management guide says.":"The child needs zinc for 10 days: the Register adds a referral to the health facility.")+" "+t("Go at once if there is blood in the stool, the child cannot drink, or is very sleepy.")+((F.a.c_dehy||[]).length?" "+t("Signs of dehydration: give ORS in small sips now and on the way to the health facility."):""));
   if(n.includes(2))L.push(S.cfg.malaria!==false?t(ccm?"Fever: test for malaria today as the community case management guide says.":"Fever: a malaria test is needed today. The Register adds a referral to the health facility."):t("Fever: give fluids and keep the child lightly dressed. Go to the health facility if the fever lasts more than 2 days or a danger sign appears."));
   return '<div class="note warn"><b>'+esc(t("The child is ill today."))+"</b><ul style=\"margin:6px 0 0 18px;padding:0\">"+L.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>"+(S.sess.role==="chv"?'<p class="small" style="margin:6px 0 0">'+esc(t("Tell the CHW about this child today, by message or call."))+"</p>":"")+"</div>";}
 /* brothers and sisters under five: a sick child check for any of them, from the household */
@@ -1211,7 +1222,7 @@ const pickF=(id,label,opts)=>'<div class="q"><label class="t">'+esc(t(label))+'<
 const btns=(act)=>'<div class="row"><button class="pri" data-act="'+act+'">'+esc(t("Save"))+'</button><button data-go="reg">'+esc(t("Cancel"))+"</button></div>";
 function vAddHH(){const me=by("staff",S.sess.id)||{};return '<div class="card"><h1>'+esc(t("Add household"))+"</h1>"+fld("f_vil","Village","text",me.village)+fld("f_head","Head of household")+btns("savehh")+"</div>";}
 function vAddP(){const F=UI.f;F.a=F.a||{};return '<div class="card"><h1>'+esc(t(F.kind==="w"?"Add pregnant woman":"Add child under 24 months"))+"</h1>"+
-  (F.kind==="w"?fld("f_name","Name")+fld("f_age","Age (years)","number")+fld("f_edd","Expected date of delivery","date")+fld("f_anc","Antenatal contacts so far (from the card)","number")
+  (F.kind==="w"?(F.prev&&by("w",F.prev)?'<div class="note">'+esc(t("A new pregnancy for a woman who already has a record. Check her name and age."))+"</div>":"")+fld("f_name","Name","text",F.prev&&by("w",F.prev)?by("w",F.prev).name:"")+fld("f_age","Age (years)","number",F.prev&&by("w",F.prev)?by("w",F.prev).age||"":"")+fld("f_edd","Expected date of delivery","date")+fld("f_anc","Antenatal contacts so far (from the card)","number")
    :fld("f_name","Name")+pickF("sex","Sex",["Girl","Boy"])+fld("f_dob","Date of birth","date","",'max="'+TODAY+'"')+fld("f_mother","Mother's name"))+btns("savep")+"</div>";}
 function vBirth(){const F=UI.f;F.a=F.a||{};return '<div class="card"><h1>'+esc(t("Record birth"))+"</h1>"+fld("f_date","Date","date",TODAY,'max="'+TODAY+'"')+pickF("out","Outcome",["Live birth","Stillbirth"])+
   pickF("place","Place",["Health facility","Home","On the way"])+ynF("sba","Skilled attendant (nurse, midwife, doctor)")+
@@ -1427,7 +1438,7 @@ function vRep(){REPDATA={};const IG=S.sess.role==="igha";if(IG){if(!PGD[REP.prog
   h+='<h2 class="rep">1. Programme summary</h2><div class="grid">'+livesCard(P,"Lives saved to date (modelled)")+stat("DALYs averted to date",Math.round(m.lives*y.undisc),Math.round(m.lives*y.disc)+" at 3% discount")+
     stat("Households",H.length,C.filter(active).length+" children under 24 months · "+W.filter(w=>w.preg&&active(w)).length+" pregnant women")+"</div>"+
     '<div class="card"><h3>Activity in the period</h3>'+tbl("summary","Programme summary",["Measure","Number"],[["Live births recorded",B.length],["Women and children newly registered",C.concat(W.filter(w=>w.edd)).filter(p=>inR(p.reg,R)).length],
-      ["CHW home visits",V.filter(v=>v.role==="chw"&&v.slot!=="SK").length],["Care Group Volunteer home visits",V.filter(v=>v.role==="chv"&&v.slot!=="SK").length],["of these, volunteers' own checks",V.filter(v=>v.self&&v.slot!=="SK").length],["Sick child checks (enrolled children)",V.filter(v=>v.slot==="SK").length],["Children ill today at a visit, all ages under five",V.filter(v=>(v.a.c_now||[]).length).length],["Visits where a danger sign was found",V.filter(v=>["p_danger","n_danger","m_danger","c_danger"].some(q=>(v.a[q]||[]).length)).length],
+      ["CHW home visits",V.filter(v=>v.role==="chw"&&v.slot!=="SK").length],["Care Group Volunteer home visits",V.filter(v=>v.role==="chv"&&v.slot!=="SK").length],["of these, volunteers' own checks",V.filter(v=>v.self&&v.slot!=="SK").length],["Sick child checks (enrolled children)",V.filter(v=>v.slot==="SK").length],["Children ill today at a visit, all ages under five",V.filter(v=>(v.a.c_now||[]).length).length],["Visits where a danger sign was found",V.filter(v=>["p_danger","n_danger","m_danger","c_danger"].some(q=>(v.a[q]||[]).length)||dehyDz(v.a||{})).length],
       ["Referrals made",RF.length],["Referrals that reached the facility",RF.filter(r=>r.st==="arrived"||r.st==="done").length],["Referrals closed as seen at another facility (self-reported)",RF.filter(r=>r.st==="elsewhere").length],["Referrals closed as declined",RF.filter(r=>r.st==="refused").length],["Referrals still open",RF.filter(r=>r.st==="open").length],["Deaths of children under 24 months",D.filter(d=>d.kind==="c").length],["Maternal deaths",D.filter(d=>d.kind==="w").length],["Verbal autopsies completed",D.filter(d=>d.va).length]],{num:[1]})+
     '<p class="small muted">Lives saved and DALYs averted are cumulative from the start of the programme to today. Every other figure on this page is for the chosen period.</p></div>'+
     (REP.area?"":'<div class="grid">'+measCard(P)+"</div>"+costCard(P))+
@@ -2032,7 +2043,7 @@ function vSet(){
   h+=pzSettings();
   if(S.sess.role==="admin")h+=locSet();
   if(S.sess.role==="admin")h+='<div class="card"><h3>Neighbor Groups and Care Groups</h3><div class="q"><label class="t">Households with a pregnant woman or a child under 24 months for each Care Group Volunteer (her own included) '+inf("Size of a Neighbor Group","How many households one Care Group Volunteer looks after, counting her own. Ten to fifteen is usual in Care Groups: with more, she cannot visit each household every two weeks.","The Neighbor Groups page uses this number when it proposes groups. It does not change groups that are already fixed.")+'</label><input type="number" min="1" max="40" step="1" data-cfg="ngSize" value="'+NGSIZE()+'"></div><div class="q"><label class="t">Care Group Volunteers (Neighbor Groups) for each CHW</label><input type="number" min="1" max="40" step="1" data-cfg="cgSize" value="'+CGSIZE()+'"></div><p class="small muted">With these numbers one CHW serves about '+NGSIZE()*CGSIZE()+" households. The Neighbor Groups page uses them when it proposes groups and areas. Changing them does not change groups that are already fixed.</p></div>";
-  h+='<div class="card"><h3>Data</h3><p class="small muted">Pilot build 0.56. '+(S.mode==="live"?"Records are kept on this tablet and sent to the server when a connection is available."+(S.auth&&S.auth.last?" Last sync: "+new Date(S.auth.last).toLocaleString()+".":"")+" "+dirtyN()+" records waiting to be sent.":"Example mode: nothing is sent to the server, and example records are rebuilt each time the app opens.")+'</p><div class="row"><button data-act="export">Export records from this tablet (file)</button>'+(S.mode==="live"?'<button data-act="sync">'+esc(t("Sync now"))+'</button><button data-act="signout">'+esc(t("Sign out"))+"</button>":'<button data-act="cleardemo">'+esc(t("Leave example mode"))+"</button>")+'</div><p class="small muted" id="outmsg"></p></div>';
+  h+='<div class="card"><h3>Data</h3><p class="small muted">Pilot build 0.57. '+(S.mode==="live"?"Records are kept on this tablet and sent to the server when a connection is available."+(S.auth&&S.auth.last?" Last sync: "+new Date(S.auth.last).toLocaleString()+".":"")+" "+dirtyN()+" records waiting to be sent.":"Example mode: nothing is sent to the server, and example records are rebuilt each time the app opens.")+'</p><div class="row"><button data-act="export">Export records from this tablet (file)</button>'+(S.mode==="live"?'<button data-act="sync">'+esc(t("Sync now"))+'</button><button data-act="signout">'+esc(t("Sign out"))+"</button>":'<button data-act="cleardemo">'+esc(t("Leave example mode"))+"</button>")+'</div><p class="small muted" id="outmsg"></p></div>';
   return h;}
 
 /* >>> src/geo (do not edit here; edit src/geo_core.js, src/geo_mch.js and src/pages.js, then run build.py) >>> */
@@ -3888,7 +3899,7 @@ function locExample(){const B=rng(4107),a=addD(TODAY,-120),wk=Object.keys(LOCWHE
    Nothing changes on the server: an own check is a visit record in a household the volunteer already owns. */
 const selfGroup=id=>PLAN.g.find(g=>g.ln===id&&g.pid)||null;
 /* the volunteer whose own record this is (herself, or a child of hers), when the household is still one she visits */
-function selfOwner(kind,p){if(!p)return null;const wid=kind==="w"?p.id:p.mId;if(!wid)return null;const g=PLAN.g.find(g=>g.pid===wid&&g.ln);if(!g)return null;const h=by("hh",p.hhId);return h&&h.chvId===g.ln?g.ln:null;}
+function selfOwner(kind,p){if(!p)return null;const wid=kind==="w"?p.id:p.mId;if(!wid)return null;const g=PLAN.g.find(g=>g.ln&&g.pid&&sameW(g.pid,wid));if(!g)return null;   /* build 0.57: sameW() follows a later pregnancy record back to her first one */const h=by("hh",p.hhId);return h&&h.chvId===g.ln?g.ln:null;}
 const selfMine=(kind,p)=>!!S.sess&&S.sess.role==="chv"&&selfOwner(kind,p)===S.sess.id;
 const selfSubj=p=>!!p&&selfMine(p.dob?"c":"w",p);
 /* the questions of the visit form, in the first person; the answers are stored under the same question as at any visit */
@@ -3899,7 +3910,7 @@ const SELFQ={"Danger signs in pregnancy (tick any present)":"My danger signs in 
  "Woman can name 3 danger signs":"I can name 3 danger signs","Woman's MUAC (cm)":"My MUAC (cm)","Mother danger signs (tick any present)":"My own danger signs after the birth (tick any present)",
  "Mother and baby checked by a health worker within 48 hours of birth":"My baby and I were checked by a health worker within 48 hours of birth",
  "The child's father or the mother's partner went with them to at least one vaccination visit":"The child's father or my partner went with us to at least one vaccination visit",
- "Mother uses a modern family planning method":"I use a modern family planning method","Is any other child under five in this household ill today?":"Is any other child under five in my household ill today?",
+ "Mother uses a modern family planning method":"I use a modern family planning method","Is the mother pregnant again?":"Am I pregnant again?","Not sure":"I am not sure","Is any other child under five in this household ill today?":"Is any other child under five in my household ill today?",
  "For the diarrhoea: a CHW or volunteer counselled the family on ORS and zinc during the illness":"For the diarrhoea: the CHW or another volunteer counselled me on ORS and zinc during the illness"};
 const selfLab=(F,s)=>F&&F.self&&SELFQ[s]||s;
 const selfChip=(kind,p)=>selfMine(kind,p)?' <span class="chip info">'+esc(t(kind==="w"?"My own record":"My own child"))+"</span>":"";
@@ -3916,7 +3927,7 @@ const selfActVal=()=>{const e=document.getElementById("f_selfact");return String
 /* ----- the CHW's view: one row for each of her volunteers ----- */
 function selfRows(chwId){return S.staff.filter(w=>w.role==="chv"&&w.chwId===chwId).map(w=>{const g=selfGroup(w.id),m=g&&by("w",g.pid);if(!m)return {w,none:1};
     const h=by("hh",m.hhId);if(!h||h.chvId!==w.id||!conVis(h.id))return {w,recs:[]};
-    const L=[];if(m.preg&&active(m))L.push(["w",m]);S.c.filter(c=>c.mId===m.id&&active(c)&&ageD(c)<730).forEach(c=>L.push(["c",c]));
+    const L=[];grp("w","hhId",m.hhId).filter(x=>x.preg&&active(x)&&sameW(x.id,m.id)).forEach(x=>L.push(["w",x]));S.c.filter(c=>c.hhId===m.hhId&&sameW(c.mId,m.id)&&active(c)&&ageD(c)<730).forEach(c=>L.push(["c",c]));   /* build 0.57: also a pregnancy registered as a later record of hers */
     const recs=L.map(([k,p])=>{const vs=visitsOf(p.id).filter(v=>v.role==="chv"&&v.slot!=="SK"),lv=vs[vs.length-1],own=vs.filter(v=>v.self),lo=own[own.length-1],ns=nextSlot(k,p,"fort"),late=ns?diff(TODAY,ns.due):0,fl=[];
       if(late>SELFLATE)fl.push(["bad","Own check late"]);
       if(lo&&lo===lv){if(danger({a:lo.a||{}},p).length)fl.push(["bad","Danger sign at her own check"]);if(lo.support&&!lo.supportDone)fl.push(["warn","She asked for a visit"]);
@@ -3970,6 +3981,72 @@ Object.assign(SW,{"My own check":"Ukaguzi wangu mwenyewe","A volunteer's own rec
  "An own check is marked late when it is more than {0} days past its date.":"Ukaguzi wa mwenyewe huwekwa alama ya kuchelewa unapopita tarehe yake kwa zaidi ya siku {0}.",
  "Own checks that are late, or that raised something to follow up.":"Ukaguzi uliochelewa, au ulioibua jambo la kufuatilia.","No volunteer has a pregnancy or a child under two of her own on record.":"Hakuna mjitolea mwenye ujauzito au mtoto wake chini ya miaka miwili aliyerekodiwa.",
  "Volunteers with no own record chosen: {0}. The Administrator chooses it when recording the volunteer on the map of Neighbor Groups.":"Wajitolea ambao rekodi yao wenyewe haijachaguliwa: {0}. Msimamizi huichagua anapomrekodi mjitolea kwenye ramani ya Vikundi vya Majirani."});
+/* ---------- build 0.57: four additions to the home visit ----------
+   They come from comparing the Register with a 12-month home visit form (The Meaningful App), rated by what each item does for survival.
+   1. "Is the mother pregnant again?" at each child visit from the 14-week stage (c_preg: 0 yes, 1 no, 2 not sure). Yes puts a task
+      on the child's record until her pregnancy is registered. The new pregnancy is a new woman record that points to her earlier
+      one (w.prev), so that the Register knows it is the same woman.
+   2. How to test for swelling of both feet (bilateral oedema), under the child danger signs.
+   3. Signs of dehydration (c_dehy: sunken eyes, slow skin pinch), asked only when diarrhoea is ticked under "ill today".
+      Either sign counts as a danger sign, so the visit makes a referral. IMCI classifies dehydration on two signs; DEHYMIN sets the rule.
+   4. Food groups the child ate yesterday are ticked one by one (c_fg), and the Register counts them into c_mdd, the figure that the
+      indicators have always used.
+   Nothing changes on the server: these are new answers inside the visit record, and one new field on a woman's record. */
+const DEHYMIN=1;   // how many of the two signs of dehydration make a danger sign (1, as on the form this came from; 2 would follow IMCI). DEHY and FG, the lists, are beside the question list.
+const PREGGAP=25,PREGKEEP=120;   // days: the question is not repeated for the same mother within PREGGAP; a "yes" keeps its task for PREGKEEP days
+/* the same woman across her pregnancies */
+function wRoot(id){let w=by("w",id),n=0;while(w&&w.prev&&n++<6){const x=by("w",w.prev);if(!x)break;w=x;}return w?w.id:id;}
+const sameW=(a,b)=>!!a&&!!b&&(a===b||wRoot(a)===wRoot(b));
+const wNorm=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
+/* a record in the same household for a woman of this name who is not pregnant now: the earlier record of the woman being registered */
+const wEarlier=(hhId,name)=>{const n=wNorm(name);if(!n)return null;const x=grp("w","hhId",hhId).filter(w=>!w.preg&&active(w)&&wNorm(w.name)===n).sort((a,b)=>(a.reg||"")<(b.reg||"")?1:-1)[0];return x?x.id:null;};
+/* is this mother pregnant now, on her own record or on a later one */
+function momPreg(m){if(!m)return false;if(m.preg&&active(m))return true;return grp("w","hhId",m.hhId).some(x=>x.id!==m.id&&x.preg&&active(x)&&(sameW(x.id,m.id)||wNorm(x.name)===wNorm(m.name)));}
+const momKids=c=>S.c.filter(x=>x.hhId===c.hhId&&sameW(x.mId,c.mId));
+/* the latest answer to the question for this child's mother, from any of her children: {d,ans} */
+function pregLast(c){let d=null,ans;for(const s of momKids(c))for(const v of visitsOf(s.id))if(v.a&&v.a.c_preg!==undefined&&(!d||v.date>=d)){d=v.date;ans=v.a.c_preg;}return d?{d,ans}:null;}
+/* ask today? Not when she is already known to be pregnant, and not twice in a month (two of her children visited the same week) */
+function pregAsk(c){if(!c||!c.mId)return false;const m=by("w",c.mId);if(!m||!active(m)||momPreg(m))return false;const l=pregLast(c);return !(l&&diff(TODAY,l.d)<PREGGAP);}
+/* she said yes, and her pregnancy is not yet registered */
+function pregSaid(c){if(!c||!c.mId||c.dob===undefined)return false;const m=by("w",c.mId);if(!m||!active(m))return false;const l=pregLast(c);return !!l&&l.ans===0&&diff(TODAY,l.d)<=PREGKEEP&&!momPreg(m);}
+const pregBtn=c=>'<button class="pri" data-act="addp" data-kind="w" data-hh="'+c.hhId+'" data-prev="'+c.mId+'">'+esc(t("Register her pregnancy"))+"</button>";
+const pregCard=(kind,p)=>kind==="c"&&pregSaid(p)&&["chv","chw"].includes(S.sess.role)?'<div class="note warn" id="pregcard"><b>'+esc(t("The mother said she is pregnant again."))+"</b> "+
+  esc(t("Registering the pregnancy starts her pregnancy visits and the count of antenatal contacts."))+'<div class="row" style="margin-top:8px">'+pregBtn(p)+"</div></div>":"";
+/* a line of instruction under a question */
+const QHINT={c_danger:"Swelling of both feet: press a thumb on the top of each foot for three seconds. Tick it if a dent stays on both feet.",
+  c_dehy:"Sunken eyes: ask the mother whether the eyes look different from usual. Skin pinch: pinch the skin of the belly between thumb and finger, let go, and watch whether it goes back at once or slowly.",
+  c_preg:"Ask her in private."};
+function qHint(q,F){const h=QHINT[q.id];return h&&!(q.id==="c_preg"&&F.self)?'<p class="small muted">'+esc(t(h))+"</p>":"";}
+/* what the Register says under a question once it is answered */
+function qNote(q,F){
+  if(q.id==="c_preg"&&F.a.c_preg===0)return '<p class="note" style="margin:6px 0 0">'+esc(t(F.self?"After you save, register your pregnancy: the Register shows the button on this child's record.":"After you save, register her pregnancy: the Register shows the button on this child's record."))+"</p>";
+  if(q.id==="c_preg"&&F.a.c_preg===2)return '<p class="note" style="margin:6px 0 0">'+esc(t(F.self?"Not sure: go for a pregnancy test at the health facility. The Register asks again at your next check.":"Not sure: advise a pregnancy test at the health facility. The Register asks again at the next visit."))+"</p>";
+  if(q.ty==="fg"&&Array.isArray(F.a.c_fg)){const n=F.a.c_fg.length;return '<p><span class="chip '+(n>=5?"good":"warn")+'">'+esc(tf("{0} of 8 food groups",n))+" · "+esc(t(n>=5?"Five or more: enough variety":"Fewer than five: counsel on variety"))+"</span></p>";}
+  return "";}
+/* the food groups: buttons that keep their ticks in c_fg; the count is kept in c_mdd */
+const fgHtml=(q,F)=>'<div class="seg multi neutral">'+q.opts.map((o,i)=>'<button data-multi="c_fg" data-v="'+i+'" class="'+((F.a.c_fg||[]).includes(i)?"on":"")+'">'+esc(t(o))+"</button>").join("")+
+  '<button data-none="c_fg" class="none'+(Array.isArray(F.a.c_fg)&&!F.a.c_fg.length?" on":"")+'">'+esc(t("None of the above"))+"</button></div>";
+function fgSync(F,id){if(id!=="c_fg"||!F||!F.a)return;if(Array.isArray(F.a.c_fg))F.a.c_mdd=F.a.c_fg.length;else delete F.a.c_mdd;}
+const dehyDz=a=>(a.c_dehy||[]).length>=DEHYMIN;
+Object.assign(SW,{
+ "The other questions are not needed today. Touch Save now, and help the family to leave for the health facility.":"Maswali mengine hayahitajiki leo. Gusa Hifadhi sasa, na uisaidie familia kuondoka kwenda kituo cha afya.","Swelling of both feet: press a thumb on the top of each foot for three seconds. Tick it if a dent stays on both feet.":"Kuvimba miguu yote miwili: bonyeza kwa kidole gumba juu ya kila mguu kwa sekunde tatu. Weka alama ikiwa shimo linabaki kwenye miguu yote miwili.",
+ "Signs of dehydration (tick any present)":"Dalili za kupungukiwa maji mwilini (chagua zilizopo)","Signs of dehydration":"Dalili za kupungukiwa maji mwilini","Sunken eyes":"Macho yaliyoingia ndani","Skin pinch goes back slowly":"Ngozi ikibanwa inarudi polepole",
+ "Sunken eyes: ask the mother whether the eyes look different from usual. Skin pinch: pinch the skin of the belly between thumb and finger, let go, and watch whether it goes back at once or slowly.":"Macho yaliyoingia ndani: muulize mama kama macho yanaonekana tofauti na kawaida. Kubana ngozi: bana ngozi ya tumbo kati ya kidole gumba na kidole kingine, achilia, kisha angalia kama inarudi mara moja au polepole.",
+ "Signs of dehydration: give ORS in small sips now and on the way to the health facility.":"Dalili za kupungukiwa maji mwilini: mpe ORS kidogo kidogo sasa na njiani kuelekea kituo cha afya.",
+ "Is the mother pregnant again?":"Je, mama ana ujauzito tena?","Am I pregnant again?":"Je, nina ujauzito tena?","Not sure":"Hana uhakika","I am not sure":"Sina uhakika","Ask her in private.":"Muulize faraghani.",
+ "After you save, register her pregnancy: the Register shows the button on this child's record.":"Baada ya kuhifadhi, sajili ujauzito wake: Rejista itaonyesha kitufe kwenye rekodi ya mtoto huyu.",
+ "After you save, register your pregnancy: the Register shows the button on this child's record.":"Baada ya kuhifadhi, sajili ujauzito wako: Rejista itaonyesha kitufe kwenye rekodi ya mtoto huyu.",
+ "Not sure: advise a pregnancy test at the health facility. The Register asks again at the next visit.":"Hana uhakika: mshauri apime ujauzito kwenye kituo cha afya. Rejista itauliza tena katika ziara ijayo.",
+ "Not sure: go for a pregnancy test at the health facility. The Register asks again at your next check.":"Huna uhakika: nenda ukapime ujauzito kwenye kituo cha afya. Rejista itauliza tena katika ukaguzi wako ujao.",
+ "Mother says she is pregnant: register the pregnancy":"Mama anasema ana ujauzito: sajili ujauzito","Mother says she is pregnant again":"Mama anasema ana ujauzito tena","Register her pregnancy":"Sajili ujauzito wake",
+ "The mother said she is pregnant again.":"Mama alisema ana ujauzito tena.","Registering the pregnancy starts her pregnancy visits and the count of antenatal contacts.":"Kusajili ujauzito kunaanzisha ziara zake za ujauzito na hesabu ya mahudhurio ya kliniki ya wajawazito.",
+ "A new pregnancy for a woman who already has a record. Check her name and age.":"Ujauzito mpya kwa mwanamke ambaye tayari ana rekodi. Hakiki jina na umri wake.",
+ "Food groups the child ate yesterday (tick each one)":"Makundi ya vyakula ambayo mtoto alikula jana (weka alama kwa kila kundi)","Breast milk":"Maziwa ya mama",
+ "Grains, roots, tubers or plantain (maize, rice, bread, potato, cassava)":"Nafaka, mizizi au ndizi za kupika (mahindi, mchele, mkate, viazi, muhogo)","Beans, peas, lentils, groundnuts or seeds":"Maharagwe, njegere, dengu, karanga au mbegu",
+ "Milk, yoghurt or cheese":"Maziwa, mtindi au jibini","Meat, fish, chicken or liver":"Nyama, samaki, kuku au maini","Eggs":"Mayai",
+ "Orange fruits and vegetables, or dark green leaves (mango, pawpaw, carrot, pumpkin, green leaves)":"Matunda na mboga za rangi ya machungwa, au majani ya kijani kibichi (embe, papai, karoti, malenge, mboga za majani)",
+ "Other fruits and vegetables (banana, tomato, onion, cabbage, avocado)":"Matunda na mboga nyingine (ndizi mbivu, nyanya, kitunguu, kabichi, parachichi)",
+ "{0} of 8 food groups":"Makundi {0} kati ya 8 ya vyakula","Five or more: enough variety":"Matano au zaidi: mchanganyiko wa kutosha","Fewer than five: counsel on variety":"Chini ya matano: toa ushauri kuhusu mchanganyiko wa vyakula"});
 /* Keep the reader's place when the page is redrawn after an answer is touched.
    On iPad and iPhone the page could jump back to the top: while the old screen is being replaced the page is briefly shorter,
    the browser moves the view up, and that late move can win over the Register's own scrollTo. Two guards:
@@ -4004,8 +4081,8 @@ document.addEventListener("click",e=>{
   const need=m=>{const row=b.closest(".row")||b;let n=row.previousElementSibling;if(!n||!n.classList.contains("needmsg")){n=document.createElement("div");n.className="note bad needmsg";row.before(n);}n.textContent=m;n.scrollIntoView({block:"nearest"});};   // build 0.54: Save never fails without saying why
   if(d.go){if(MAPUI.mode==="mapsel"){LMAP=null;MAPUI.F=null;MAPUI.mode=null;}return go(d.go);}   // build 0.54: a tab leaves the map chooser
   if(d.ans!==undefined){F.a=F.a||{};F.a[d.ans]=+d.v===F.a[d.ans]&&d.ans==="support"?0:+d.v;return keep();}
-  if(d.none){F.a=F.a||{};const c=F.a[d.none];if(Array.isArray(c)&&!c.length)delete F.a[d.none];else F.a[d.none]=[];return keep();} // an empty list means "none of the above" was chosen
-  if(d.multi){F.a=F.a||{};const a=F.a[d.multi]=F.a[d.multi]||[],i=a.indexOf(+d.v);i<0?a.push(+d.v):a.splice(i,1);if(!a.length)delete F.a[d.multi];return keep();}
+  if(d.none){F.a=F.a||{};const c=F.a[d.none];if(Array.isArray(c)&&!c.length)delete F.a[d.none];else F.a[d.none]=[];fgSync(F,d.none);return keep();} // an empty list means "none of the above" was chosen
+  if(d.multi){F.a=F.a||{};const a=F.a[d.multi]=F.a[d.multi]||[],i=a.indexOf(+d.v);i<0?a.push(+d.v):a.splice(i,1);if(!a.length)delete F.a[d.multi];fgSync(F,d.multi);return keep();}
   if(d.vax){const a=F.a.c_vax=F.a.c_vax||[],i=a.indexOf(d.vax);i<0?a.push(d.vax):a.splice(i,1);if(!a.length)delete F.a.c_vax;return keep();}
   const A=d.act;if(!A)return;
   if(A==="sync")return sync();
@@ -4022,10 +4099,10 @@ document.addEventListener("click",e=>{
   if(A==="visit"){const pv=subj(d.kind,d.id),self=selfMine(d.kind,pv);return go("visit",{kind:d.kind,id:d.id,slot:d.slot,a:{},self,cvAsk:!self&&!!pv&&conAsk(pv.hhId)});}   // build 0.56: a volunteer's own record or own child
   if(A==="askchw"){const c=by("c",d.id);if(!c)return;c.ask={date:TODAY,by:S.sess.id};put("c",c);return render();}
   if(A==="savevisit")return saveVisit();
-  if(A==="addp")return go("addp",{kind:d.kind,hh:d.hh,a:{}});
+  if(A==="addp")return go("addp",{kind:d.kind,hh:d.hh,a:{},prev:d.prev||null});   // build 0.57: prev is her earlier record, when the pregnancy is registered from a child's record
   if(A==="savehh"){if(!val("f_head"))return need(t("Enter the head of household."));put("hh",{id:uid("h"),chvId:S.sess.id,village:val("f_vil"),head:val("f_head")});return go("reg");}
   if(A==="savep"){const n=val("f_name");if(!n)return need(t("Enter the name."));
-    if(F.kind==="w"){const edd=val("f_edd");if(!edd)return need(t("Enter the expected date of delivery."));if(diff(edd,TODAY)>300||diff(TODAY,edd)>45)return need(t("The expected date of delivery must be within the next 10 months, or not more than 6 weeks ago."));put("w",{id:uid("w"),hhId:F.hh,name:n,age:+val("f_age")||null,preg:true,edd,reg:TODAY,anc:+val("f_anc")||0});}
+    if(F.kind==="w"){const edd=val("f_edd");if(!edd)return need(t("Enter the expected date of delivery."));if(diff(edd,TODAY)>300||diff(TODAY,edd)>45)return need(t("The expected date of delivery must be within the next 10 months, or not more than 6 weeks ago."));const pv=(F.prev&&by("w",F.prev)?F.prev:null)||wEarlier(F.hh,n),nw={id:uid("w"),hhId:F.hh,name:n,age:+val("f_age")||null,preg:true,edd,reg:TODAY,anc:+val("f_anc")||0};if(pv)nw.prev=pv;put("w",nw);if(F.prev)return go("person",{kind:"w",id:nw.id});}   // build 0.57: prev says this is the same woman as an earlier record
     else{if(F.a.sex===undefined)return need(t("Choose Girl or Boy."));const dob=val("f_dob");if(!dob||dob>TODAY||diff(TODAY,dob)>730)return need(t("Enter a date of birth in the last 24 months."));const m=put("w",{id:uid("w"),hhId:F.hh,name:val("f_mother")||"?",preg:false,reg:TODAY,del:dob});
       put("c",{id:uid("c"),hhId:F.hh,mId:m.id,name:n,sex:F.a.sex===1?"m":"f",dob,reg:TODAY,vax:{}});}
     return go("reg");}

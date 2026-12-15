@@ -10,7 +10,7 @@
    Nothing changes on the server: an own check is a visit record in a household the volunteer already owns. */
 const selfGroup=id=>PLAN.g.find(g=>g.ln===id&&g.pid)||null;
 /* the volunteer whose own record this is (herself, or a child of hers), when the household is still one she visits */
-function selfOwner(kind,p){if(!p)return null;const wid=kind==="w"?p.id:p.mId;if(!wid)return null;const g=PLAN.g.find(g=>g.pid===wid&&g.ln);if(!g)return null;const h=by("hh",p.hhId);return h&&h.chvId===g.ln?g.ln:null;}
+function selfOwner(kind,p){if(!p)return null;const wid=kind==="w"?p.id:p.mId;if(!wid)return null;const g=PLAN.g.find(g=>g.ln&&g.pid&&sameW(g.pid,wid));if(!g)return null;   /* build 0.57: sameW() follows a later pregnancy record back to her first one */const h=by("hh",p.hhId);return h&&h.chvId===g.ln?g.ln:null;}
 const selfMine=(kind,p)=>!!S.sess&&S.sess.role==="chv"&&selfOwner(kind,p)===S.sess.id;
 const selfSubj=p=>!!p&&selfMine(p.dob?"c":"w",p);
 /* the questions of the visit form, in the first person; the answers are stored under the same question as at any visit */
@@ -21,7 +21,7 @@ const SELFQ={"Danger signs in pregnancy (tick any present)":"My danger signs in 
  "Woman can name 3 danger signs":"I can name 3 danger signs","Woman's MUAC (cm)":"My MUAC (cm)","Mother danger signs (tick any present)":"My own danger signs after the birth (tick any present)",
  "Mother and baby checked by a health worker within 48 hours of birth":"My baby and I were checked by a health worker within 48 hours of birth",
  "The child's father or the mother's partner went with them to at least one vaccination visit":"The child's father or my partner went with us to at least one vaccination visit",
- "Mother uses a modern family planning method":"I use a modern family planning method","Is any other child under five in this household ill today?":"Is any other child under five in my household ill today?",
+ "Mother uses a modern family planning method":"I use a modern family planning method","Is the mother pregnant again?":"Am I pregnant again?","Not sure":"I am not sure","Is any other child under five in this household ill today?":"Is any other child under five in my household ill today?",
  "For the diarrhoea: a CHW or volunteer counselled the family on ORS and zinc during the illness":"For the diarrhoea: the CHW or another volunteer counselled me on ORS and zinc during the illness"};
 const selfLab=(F,s)=>F&&F.self&&SELFQ[s]||s;
 const selfChip=(kind,p)=>selfMine(kind,p)?' <span class="chip info">'+esc(t(kind==="w"?"My own record":"My own child"))+"</span>":"";
@@ -38,7 +38,7 @@ const selfActVal=()=>{const e=document.getElementById("f_selfact");return String
 /* ----- the CHW's view: one row for each of her volunteers ----- */
 function selfRows(chwId){return S.staff.filter(w=>w.role==="chv"&&w.chwId===chwId).map(w=>{const g=selfGroup(w.id),m=g&&by("w",g.pid);if(!m)return {w,none:1};
     const h=by("hh",m.hhId);if(!h||h.chvId!==w.id||!conVis(h.id))return {w,recs:[]};
-    const L=[];if(m.preg&&active(m))L.push(["w",m]);S.c.filter(c=>c.mId===m.id&&active(c)&&ageD(c)<730).forEach(c=>L.push(["c",c]));
+    const L=[];grp("w","hhId",m.hhId).filter(x=>x.preg&&active(x)&&sameW(x.id,m.id)).forEach(x=>L.push(["w",x]));S.c.filter(c=>c.hhId===m.hhId&&sameW(c.mId,m.id)&&active(c)&&ageD(c)<730).forEach(c=>L.push(["c",c]));   /* build 0.57: also a pregnancy registered as a later record of hers */
     const recs=L.map(([k,p])=>{const vs=visitsOf(p.id).filter(v=>v.role==="chv"&&v.slot!=="SK"),lv=vs[vs.length-1],own=vs.filter(v=>v.self),lo=own[own.length-1],ns=nextSlot(k,p,"fort"),late=ns?diff(TODAY,ns.due):0,fl=[];
       if(late>SELFLATE)fl.push(["bad","Own check late"]);
       if(lo&&lo===lv){if(danger({a:lo.a||{}},p).length)fl.push(["bad","Danger sign at her own check"]);if(lo.support&&!lo.supportDone)fl.push(["warn","She asked for a visit"]);
